@@ -1,0 +1,181 @@
+{
+  "stems": 24,
+  "counts": {
+    "fixed": 5,
+    "retained": 12,
+    "regressed": 3,
+    "missed": 4
+  },
+  "delta": 0.08333333333333333,
+  "exploratory_sign_test": 0.7265625,
+  "by_stem": [
+    {
+      "stem": "fresh-01",
+      "topic": "运算",
+      "before": false,
+      "after": true,
+      "change": "fixed"
+    },
+    {
+      "stem": "fresh-02",
+      "topic": "运算",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-03",
+      "topic": "运算",
+      "before": false,
+      "after": true,
+      "change": "fixed"
+    },
+    {
+      "stem": "fresh-04",
+      "topic": "运算",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-05",
+      "topic": "运算",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-06",
+      "topic": "运算",
+      "before": true,
+      "after": false,
+      "change": "regressed"
+    },
+    {
+      "stem": "fresh-07",
+      "topic": "等价",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-08",
+      "topic": "等价",
+      "before": false,
+      "after": true,
+      "change": "fixed"
+    },
+    {
+      "stem": "fresh-09",
+      "topic": "等价",
+      "before": false,
+      "after": false,
+      "change": "missed"
+    },
+    {
+      "stem": "fresh-10",
+      "topic": "等价",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-11",
+      "topic": "等价",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-12",
+      "topic": "等价",
+      "before": false,
+      "after": false,
+      "change": "missed"
+    },
+    {
+      "stem": "fresh-13",
+      "topic": "解集",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-14",
+      "topic": "解集",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-15",
+      "topic": "解集",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-16",
+      "topic": "解集",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-17",
+      "topic": "解集",
+      "before": false,
+      "after": false,
+      "change": "missed"
+    },
+    {
+      "stem": "fresh-18",
+      "topic": "解集",
+      "before": false,
+      "after": true,
+      "change": "fixed"
+    },
+    {
+      "stem": "fresh-19",
+      "topic": "推导",
+      "before": false,
+      "after": true,
+      "change": "fixed"
+    },
+    {
+      "stem": "fresh-20",
+      "topic": "推导",
+      "before": true,
+      "after": false,
+      "change": "regressed"
+    },
+    {
+      "stem": "fresh-21",
+      "topic": "推导",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    },
+    {
+      "stem": "fresh-22",
+      "topic": "推导",
+      "before": true,
+      "after": false,
+      "change": "regressed"
+    },
+    {
+      "stem": "fresh-23",
+      "topic": "推导",
+      "before": false,
+      "after": false,
+      "change": "missed"
+    },
+    {
+      "stem": "fresh-24",
+      "topic": "推导",
+      "before": true,
+      "after": true,
+      "change": "retained"
+    }
+  ]
+}

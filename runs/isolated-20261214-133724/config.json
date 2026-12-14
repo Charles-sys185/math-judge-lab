@@ -1,0 +1,16 @@
+{
+  "dspy": "3.5.0",
+  "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+  "cases_sha256": "bd00600a93191ddf1141c1c26349071ec1d71074d759018dfed3e703eaba0b17",
+  "fixed_policy": "你是数学老师。仅根据题目评判学生答案，正确就输出“正确”，不正确就输出“错误”。",
+  "first_manual": "先独立验算学生作答，检查等价变形、漏解与符号，再将你的判断与初审标签对照，确认初审是否准确。",
+  "isolated_manual": "独立验算学生作答，检查是否等价、有无漏解和符号错误，再判定学生的结果是否正确。",
+  "holdout_sha256": "26fbb345e24c7f28bea8672c48b1a0e3092489107386d16647d89a2770ae7f44",
+  "seed": 1213,
+  "optimizer": "COPRO",
+  "breadth": 3,
+  "depth": 2,
+  "temperature": 0.8,
+  "task_temperature": 0,
+  "select": "dev correct, ties prefer manual then search. fresh test after selection only."
+}

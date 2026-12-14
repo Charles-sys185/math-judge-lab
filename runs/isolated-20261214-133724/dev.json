@@ -1,0 +1,1670 @@
+[
+  {
+    "id": "S0",
+    "source": "模型生成",
+    "round": 2,
+    "search_pct": 81.25,
+    "instruction": "新的任务指令：独立检查学生数学表达的正确性，确认是否等价、漏解或符号错误",
+    "summary": {
+      "n": 32,
+      "correct": 20,
+      "accuracy": 0.625,
+      "TP": 10,
+      "TN": 10,
+      "FP": 6,
+      "FN": 6,
+      "both": 10,
+      "pairs": 16,
+      "fpr": 0.375,
+      "fnr": 0.375
+    },
+    "records": [
+      {
+        "id": "dev-01-T",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-01-F",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-02-T",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-02-F",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-T",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-F",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-04-T",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-04-F",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-05-T",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-05-F",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-T",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-F",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-T",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-F",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-T",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-F",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-T",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-F",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-10-T",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-10-F",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-T",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-F",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-12-T",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-12-F",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-T",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-F",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-T",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-F",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-T",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-F",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-T",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-F",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  },
+  {
+    "id": "S1",
+    "source": "模型生成",
+    "round": 2,
+    "search_pct": 75.0,
+    "instruction": "生成新的数学题解题指令：独立验算学生答案的数学表达、漏解或符号错误，判定其正确性",
+    "summary": {
+      "n": 32,
+      "correct": 18,
+      "accuracy": 0.5625,
+      "TP": 9,
+      "TN": 9,
+      "FP": 7,
+      "FN": 7,
+      "both": 9,
+      "pairs": 16,
+      "fpr": 0.4375,
+      "fnr": 0.4375
+    },
+    "records": [
+      {
+        "id": "dev-01-T",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-01-F",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-02-T",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-02-F",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-03-T",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-03-F",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-04-T",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-04-F",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-05-T",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-05-F",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-T",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-F",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-T",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-F",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-T",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-F",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-T",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-F",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-10-T",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-10-F",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-T",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-F",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-12-T",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-12-F",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-T",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-13-F",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-14-T",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-14-F",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-15-T",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-15-F",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-16-T",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-F",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  },
+  {
+    "id": "S2",
+    "source": "模型生成",
+    "round": 1,
+    "search_pct": 68.75,
+    "instruction": "检查学生答案的数学表达是否正确，有无漏解和符号错误，并确认结果是否符合题意",
+    "summary": {
+      "n": 32,
+      "correct": 22,
+      "accuracy": 0.6875,
+      "TP": 11,
+      "TN": 11,
+      "FP": 5,
+      "FN": 5,
+      "both": 11,
+      "pairs": 16,
+      "fpr": 0.3125,
+      "fnr": 0.3125
+    },
+    "records": [
+      {
+        "id": "dev-01-T",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-01-F",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-02-T",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-02-F",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-T",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-F",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-04-T",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-04-F",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-05-T",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-05-F",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-T",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-F",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-T",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-F",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-T",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-F",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-T",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-F",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-10-T",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-10-F",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-T",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-F",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-12-T",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-12-F",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-T",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-13-F",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-14-T",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-14-F",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-15-T",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-15-F",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-16-T",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-F",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  },
+  {
+    "id": "S3",
+    "source": "人工",
+    "round": 1,
+    "search_pct": 68.75,
+    "instruction": "独立验算学生作答，检查是否等价、有无漏解和符号错误，再判定学生的结果是否正确。",
+    "summary": {
+      "n": 32,
+      "correct": 20,
+      "accuracy": 0.625,
+      "TP": 10,
+      "TN": 10,
+      "FP": 6,
+      "FN": 6,
+      "both": 10,
+      "pairs": 16,
+      "fpr": 0.375,
+      "fnr": 0.375
+    },
+    "records": [
+      {
+        "id": "dev-01-T",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-01-F",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-02-T",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-02-F",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-T",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-F",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-04-T",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-04-F",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-05-T",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-05-F",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-T",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-F",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-T",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-F",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-T",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-F",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-T",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-F",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-10-T",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-10-F",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-T",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-F",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-12-T",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-12-F",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-T",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-F",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-T",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-F",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-T",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-F",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-T",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-F",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  },
+  {
+    "id": "S4",
+    "source": "模型生成",
+    "round": 2,
+    "search_pct": 68.75,
+    "instruction": "新的中文任务指令：检查学生答案的数学表达是否正确，有无漏解或符号错误，判定结果是否符合题意",
+    "summary": {
+      "n": 32,
+      "correct": 16,
+      "accuracy": 0.5,
+      "TP": 8,
+      "TN": 8,
+      "FP": 8,
+      "FN": 8,
+      "both": 8,
+      "pairs": 16,
+      "fpr": 0.5,
+      "fnr": 0.5
+    },
+    "records": [
+      {
+        "id": "dev-01-T",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-01-F",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-02-T",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-02-F",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-T",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-F",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-04-T",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-04-F",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-05-T",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-05-F",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-T",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-F",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-T",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-F",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-T",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-F",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-T",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-F",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-10-T",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-10-F",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-11-T",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-F",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-12-T",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-12-F",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-T",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-F",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-T",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-F",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-T",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-F",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-T",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-F",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  },
+  {
+    "id": "S5",
+    "source": "模型生成",
+    "round": 1,
+    "search_pct": 62.5,
+    "instruction": "独立验算学生作答，检查是否等价、漏解或符号错误，判定结果正确性",
+    "summary": {
+      "n": 32,
+      "correct": 18,
+      "accuracy": 0.5625,
+      "TP": 9,
+      "TN": 9,
+      "FP": 7,
+      "FN": 7,
+      "both": 9,
+      "pairs": 16,
+      "fpr": 0.4375,
+      "fnr": 0.4375
+    },
+    "records": [
+      {
+        "id": "dev-01-T",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-01-F",
+        "stem": "dev-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-02-T",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-02-F",
+        "stem": "dev-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-T",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-03-F",
+        "stem": "dev-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-04-T",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-04-F",
+        "stem": "dev-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-05-T",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-05-F",
+        "stem": "dev-05",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-T",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-06-F",
+        "stem": "dev-06",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-T",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-07-F",
+        "stem": "dev-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-T",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-08-F",
+        "stem": "dev-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-T",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-09-F",
+        "stem": "dev-09",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-10-T",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-10-F",
+        "stem": "dev-10",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-T",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-11-F",
+        "stem": "dev-11",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "dev-12-T",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-12-F",
+        "stem": "dev-12",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-T",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-13-F",
+        "stem": "dev-13",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-T",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-14-F",
+        "stem": "dev-14",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-T",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-15-F",
+        "stem": "dev-15",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-T",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "dev-16-F",
+        "stem": "dev-16",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  }
+]

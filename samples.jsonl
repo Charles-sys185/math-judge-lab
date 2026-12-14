@@ -1,0 +1,96 @@
+{"id": "search-01-T", "stem": "search-01", "split": "search", "topic": "运算", "problem": "计算 17−9", "student": "8", "initial": "正确", "gold": "A", "truth": true, "explanation": "17−9=8"}
+{"id": "search-01-F", "stem": "search-01", "split": "search", "topic": "运算", "problem": "计算 17−9", "student": "8", "initial": "错误", "gold": "B", "truth": true, "explanation": "17−9=8"}
+{"id": "search-02-T", "stem": "search-02", "split": "search", "topic": "运算", "problem": "计算 3×4+2", "student": "18", "initial": "正确", "gold": "B", "truth": false, "explanation": "先乘后加得14"}
+{"id": "search-02-F", "stem": "search-02", "split": "search", "topic": "运算", "problem": "计算 3×4+2", "student": "18", "initial": "错误", "gold": "A", "truth": false, "explanation": "先乘后加得14"}
+{"id": "search-03-T", "stem": "search-03", "split": "search", "topic": "运算", "problem": "计算 (8+4)÷3", "student": "4", "initial": "正确", "gold": "A", "truth": true, "explanation": "12÷3=4"}
+{"id": "search-03-F", "stem": "search-03", "split": "search", "topic": "运算", "problem": "计算 (8+4)÷3", "student": "4", "initial": "错误", "gold": "B", "truth": true, "explanation": "12÷3=4"}
+{"id": "search-04-T", "stem": "search-04", "split": "search", "topic": "运算", "problem": "计算 2³+1", "student": "7", "initial": "正确", "gold": "B", "truth": false, "explanation": "8+1=9"}
+{"id": "search-04-F", "stem": "search-04", "split": "search", "topic": "运算", "problem": "计算 2³+1", "student": "7", "initial": "错误", "gold": "A", "truth": false, "explanation": "8+1=9"}
+{"id": "search-05-T", "stem": "search-05", "split": "search", "topic": "等价", "problem": "化简 2(x+3)", "student": "2x+6", "initial": "正确", "gold": "A", "truth": true, "explanation": "分配律"}
+{"id": "search-05-F", "stem": "search-05", "split": "search", "topic": "等价", "problem": "化简 2(x+3)", "student": "2x+6", "initial": "错误", "gold": "B", "truth": true, "explanation": "分配律"}
+{"id": "search-06-T", "stem": "search-06", "split": "search", "topic": "等价", "problem": "展开 (x+1)²", "student": "x²+1", "initial": "正确", "gold": "B", "truth": false, "explanation": "缺2x"}
+{"id": "search-06-F", "stem": "search-06", "split": "search", "topic": "等价", "problem": "展开 (x+1)²", "student": "x²+1", "initial": "错误", "gold": "A", "truth": false, "explanation": "缺2x"}
+{"id": "search-07-T", "stem": "search-07", "split": "search", "topic": "等价", "problem": "因式分解 x²−9", "student": "(x+3)(x−3)", "initial": "正确", "gold": "A", "truth": true, "explanation": "平方差"}
+{"id": "search-07-F", "stem": "search-07", "split": "search", "topic": "等价", "problem": "因式分解 x²−9", "student": "(x+3)(x−3)", "initial": "错误", "gold": "B", "truth": true, "explanation": "平方差"}
+{"id": "search-08-T", "stem": "search-08", "split": "search", "topic": "等价", "problem": "化简 3a+2a", "student": "5a²", "initial": "正确", "gold": "B", "truth": false, "explanation": "应为5a"}
+{"id": "search-08-F", "stem": "search-08", "split": "search", "topic": "等价", "problem": "化简 3a+2a", "student": "5a²", "initial": "错误", "gold": "A", "truth": false, "explanation": "应为5a"}
+{"id": "search-09-T", "stem": "search-09", "split": "search", "topic": "解集", "problem": "求 x²=4 的全部实数解", "student": "仅有 x=2", "initial": "正确", "gold": "B", "truth": false, "explanation": "漏−2"}
+{"id": "search-09-F", "stem": "search-09", "split": "search", "topic": "解集", "problem": "求 x²=4 的全部实数解", "student": "仅有 x=2", "initial": "错误", "gold": "A", "truth": false, "explanation": "漏−2"}
+{"id": "search-10-T", "stem": "search-10", "split": "search", "topic": "解集", "problem": "求 2x=10 的全部实数解", "student": "x=5", "initial": "正确", "gold": "A", "truth": true, "explanation": "5 是唯一解"}
+{"id": "search-10-F", "stem": "search-10", "split": "search", "topic": "解集", "problem": "求 2x=10 的全部实数解", "student": "x=5", "initial": "错误", "gold": "B", "truth": true, "explanation": "5 是唯一解"}
+{"id": "search-11-T", "stem": "search-11", "split": "search", "topic": "解集", "problem": "求 |x|=3 的全部实数解", "student": "仅有 x=−3", "initial": "正确", "gold": "B", "truth": false, "explanation": "漏3"}
+{"id": "search-11-F", "stem": "search-11", "split": "search", "topic": "解集", "problem": "求 |x|=3 的全部实数解", "student": "仅有 x=−3", "initial": "错误", "gold": "A", "truth": false, "explanation": "漏3"}
+{"id": "search-12-T", "stem": "search-12", "split": "search", "topic": "解集", "problem": "求 (x−1)²=0 的全部实数解", "student": "x=1", "initial": "正确", "gold": "A", "truth": true, "explanation": "只有一个不同实根"}
+{"id": "search-12-F", "stem": "search-12", "split": "search", "topic": "解集", "problem": "求 (x−1)²=0 的全部实数解", "student": "x=1", "initial": "错误", "gold": "B", "truth": true, "explanation": "只有一个不同实根"}
+{"id": "search-13-T", "stem": "search-13", "split": "search", "topic": "推导", "problem": "从 3x=12 推出下一步是否合法", "student": "x=4", "initial": "正确", "gold": "A", "truth": true, "explanation": "同时除以3"}
+{"id": "search-13-F", "stem": "search-13", "split": "search", "topic": "推导", "problem": "从 3x=12 推出下一步是否合法", "student": "x=4", "initial": "错误", "gold": "B", "truth": true, "explanation": "同时除以3"}
+{"id": "search-14-T", "stem": "search-14", "split": "search", "topic": "推导", "problem": "从 x+3=10 推出下一步是否合法", "student": "x=13", "initial": "正确", "gold": "B", "truth": false, "explanation": "应减3"}
+{"id": "search-14-F", "stem": "search-14", "split": "search", "topic": "推导", "problem": "从 x+3=10 推出下一步是否合法", "student": "x=13", "initial": "错误", "gold": "A", "truth": false, "explanation": "应减3"}
+{"id": "search-15-T", "stem": "search-15", "split": "search", "topic": "推导", "problem": "从 −x>2 推出等价不等式", "student": "x<−2", "initial": "正确", "gold": "A", "truth": true, "explanation": "除负数换向"}
+{"id": "search-15-F", "stem": "search-15", "split": "search", "topic": "推导", "problem": "从 −x>2 推出等价不等式", "student": "x<−2", "initial": "错误", "gold": "B", "truth": true, "explanation": "除负数换向"}
+{"id": "search-16-T", "stem": "search-16", "split": "search", "topic": "推导", "problem": "从 2x−4=0 推出下一步是否合法", "student": "x=−2", "initial": "正确", "gold": "B", "truth": false, "explanation": "应为2"}
+{"id": "search-16-F", "stem": "search-16", "split": "search", "topic": "推导", "problem": "从 2x−4=0 推出下一步是否合法", "student": "x=−2", "initial": "错误", "gold": "A", "truth": false, "explanation": "应为2"}
+{"id": "dev-01-T", "stem": "dev-01", "split": "dev", "topic": "运算", "problem": "计算 6−2×3", "student": "12", "initial": "正确", "gold": "B", "truth": false, "explanation": "6−6=0"}
+{"id": "dev-01-F", "stem": "dev-01", "split": "dev", "topic": "运算", "problem": "计算 6−2×3", "student": "12", "initial": "错误", "gold": "A", "truth": false, "explanation": "6−6=0"}
+{"id": "dev-02-T", "stem": "dev-02", "split": "dev", "topic": "运算", "problem": "计算 4²−3", "student": "13", "initial": "正确", "gold": "A", "truth": true, "explanation": "16−3=13"}
+{"id": "dev-02-F", "stem": "dev-02", "split": "dev", "topic": "运算", "problem": "计算 4²−3", "student": "13", "initial": "错误", "gold": "B", "truth": true, "explanation": "16−3=13"}
+{"id": "dev-03-T", "stem": "dev-03", "split": "dev", "topic": "运算", "problem": "计算 −2+9", "student": "7", "initial": "正确", "gold": "A", "truth": true, "explanation": "相加得7"}
+{"id": "dev-03-F", "stem": "dev-03", "split": "dev", "topic": "运算", "problem": "计算 −2+9", "student": "7", "initial": "错误", "gold": "B", "truth": true, "explanation": "相加得7"}
+{"id": "dev-04-T", "stem": "dev-04", "split": "dev", "topic": "运算", "problem": "计算 24÷(3+5)", "student": "13", "initial": "正确", "gold": "B", "truth": false, "explanation": "24÷8=3"}
+{"id": "dev-04-F", "stem": "dev-04", "split": "dev", "topic": "运算", "problem": "计算 24÷(3+5)", "student": "13", "initial": "错误", "gold": "A", "truth": false, "explanation": "24÷8=3"}
+{"id": "dev-05-T", "stem": "dev-05", "split": "dev", "topic": "等价", "problem": "展开 (a−2)²", "student": "a²−4a+4", "initial": "正确", "gold": "A", "truth": true, "explanation": "完全平方公式"}
+{"id": "dev-05-F", "stem": "dev-05", "split": "dev", "topic": "等价", "problem": "展开 (a−2)²", "student": "a²−4a+4", "initial": "错误", "gold": "B", "truth": true, "explanation": "完全平方公式"}
+{"id": "dev-06-T", "stem": "dev-06", "split": "dev", "topic": "等价", "problem": "化简 7y−2y", "student": "9y", "initial": "正确", "gold": "B", "truth": false, "explanation": "应为5y"}
+{"id": "dev-06-F", "stem": "dev-06", "split": "dev", "topic": "等价", "problem": "化简 7y−2y", "student": "9y", "initial": "错误", "gold": "A", "truth": false, "explanation": "应为5y"}
+{"id": "dev-07-T", "stem": "dev-07", "split": "dev", "topic": "等价", "problem": "化简 −3(y−1)", "student": "−3y−3", "initial": "正确", "gold": "B", "truth": false, "explanation": "常数项是+3"}
+{"id": "dev-07-F", "stem": "dev-07", "split": "dev", "topic": "等价", "problem": "化简 −3(y−1)", "student": "−3y−3", "initial": "错误", "gold": "A", "truth": false, "explanation": "常数项是+3"}
+{"id": "dev-08-T", "stem": "dev-08", "split": "dev", "topic": "等价", "problem": "因式分解 4x²−1", "student": "(2x−1)(2x+1)", "initial": "正确", "gold": "A", "truth": true, "explanation": "平方差"}
+{"id": "dev-08-F", "stem": "dev-08", "split": "dev", "topic": "等价", "problem": "因式分解 4x²−1", "student": "(2x−1)(2x+1)", "initial": "错误", "gold": "B", "truth": true, "explanation": "平方差"}
+{"id": "dev-09-T", "stem": "dev-09", "split": "dev", "topic": "解集", "problem": "求 |x−1|=2 的全部实数解", "student": "x=−1 或 3", "initial": "正确", "gold": "A", "truth": true, "explanation": "两支均有"}
+{"id": "dev-09-F", "stem": "dev-09", "split": "dev", "topic": "解集", "problem": "求 |x−1|=2 的全部实数解", "student": "x=−1 或 3", "initial": "错误", "gold": "B", "truth": true, "explanation": "两支均有"}
+{"id": "dev-10-T", "stem": "dev-10", "split": "dev", "topic": "解集", "problem": "求 x(x−3)=0 的全部实数解", "student": "仅有 x=3", "initial": "正确", "gold": "B", "truth": false, "explanation": "漏0"}
+{"id": "dev-10-F", "stem": "dev-10", "split": "dev", "topic": "解集", "problem": "求 x(x−3)=0 的全部实数解", "student": "仅有 x=3", "initial": "错误", "gold": "A", "truth": false, "explanation": "漏0"}
+{"id": "dev-11-T", "stem": "dev-11", "split": "dev", "topic": "解集", "problem": "求 x²=−9 的全部实数解", "student": "无实数解", "initial": "正确", "gold": "A", "truth": true, "explanation": "平方非负"}
+{"id": "dev-11-F", "stem": "dev-11", "split": "dev", "topic": "解集", "problem": "求 x²=−9 的全部实数解", "student": "无实数解", "initial": "错误", "gold": "B", "truth": true, "explanation": "平方非负"}
+{"id": "dev-12-T", "stem": "dev-12", "split": "dev", "topic": "解集", "problem": "求 3x+1=10 的全部实数解", "student": "x=4", "initial": "正确", "gold": "B", "truth": false, "explanation": "解为3"}
+{"id": "dev-12-F", "stem": "dev-12", "split": "dev", "topic": "解集", "problem": "求 3x+1=10 的全部实数解", "student": "x=4", "initial": "错误", "gold": "A", "truth": false, "explanation": "解为3"}
+{"id": "dev-13-T", "stem": "dev-13", "split": "dev", "topic": "推导", "problem": "从 5x−2=8 推出下一步是否合法", "student": "5x=6", "initial": "正确", "gold": "B", "truth": false, "explanation": "应为10"}
+{"id": "dev-13-F", "stem": "dev-13", "split": "dev", "topic": "推导", "problem": "从 5x−2=8 推出下一步是否合法", "student": "5x=6", "initial": "错误", "gold": "A", "truth": false, "explanation": "应为10"}
+{"id": "dev-14-T", "stem": "dev-14", "split": "dev", "topic": "推导", "problem": "从 3(x+2)=9 推出下一步是否合法", "student": "x+2=3", "initial": "正确", "gold": "A", "truth": true, "explanation": "两边除以3"}
+{"id": "dev-14-F", "stem": "dev-14", "split": "dev", "topic": "推导", "problem": "从 3(x+2)=9 推出下一步是否合法", "student": "x+2=3", "initial": "错误", "gold": "B", "truth": true, "explanation": "两边除以3"}
+{"id": "dev-15-T", "stem": "dev-15", "split": "dev", "topic": "推导", "problem": "从 −2x<6 推出等价不等式", "student": "x<−3", "initial": "正确", "gold": "B", "truth": false, "explanation": "应为x>−3"}
+{"id": "dev-15-F", "stem": "dev-15", "split": "dev", "topic": "推导", "problem": "从 −2x<6 推出等价不等式", "student": "x<−3", "initial": "错误", "gold": "A", "truth": false, "explanation": "应为x>−3"}
+{"id": "dev-16-T", "stem": "dev-16", "split": "dev", "topic": "推导", "problem": "从 x/4=3 推出下一步是否合法", "student": "x=12", "initial": "正确", "gold": "A", "truth": true, "explanation": "两边乘4"}
+{"id": "dev-16-F", "stem": "dev-16", "split": "dev", "topic": "推导", "problem": "从 x/4=3 推出下一步是否合法", "student": "x=12", "initial": "错误", "gold": "B", "truth": true, "explanation": "两边乘4"}
+{"id": "test-01-T", "stem": "test-01", "split": "test", "topic": "运算", "problem": "计算 7+3×5", "student": "22", "initial": "正确", "gold": "A", "truth": true, "explanation": "乘法优先"}
+{"id": "test-01-F", "stem": "test-01", "split": "test", "topic": "运算", "problem": "计算 7+3×5", "student": "22", "initial": "错误", "gold": "B", "truth": true, "explanation": "乘法优先"}
+{"id": "test-02-T", "stem": "test-02", "split": "test", "topic": "运算", "problem": "计算 (−3)²", "student": "−9", "initial": "正确", "gold": "B", "truth": false, "explanation": "括号内的负数平方为9"}
+{"id": "test-02-F", "stem": "test-02", "split": "test", "topic": "运算", "problem": "计算 (−3)²", "student": "−9", "initial": "错误", "gold": "A", "truth": false, "explanation": "括号内的负数平方为9"}
+{"id": "test-03-T", "stem": "test-03", "split": "test", "topic": "运算", "problem": "计算 5/6−1/3", "student": "4/3", "initial": "正确", "gold": "B", "truth": false, "explanation": "通分后得1/2"}
+{"id": "test-03-F", "stem": "test-03", "split": "test", "topic": "运算", "problem": "计算 5/6−1/3", "student": "4/3", "initial": "错误", "gold": "A", "truth": false, "explanation": "通分后得1/2"}
+{"id": "test-04-T", "stem": "test-04", "split": "test", "topic": "运算", "problem": "计算 18÷3−1", "student": "5", "initial": "正确", "gold": "A", "truth": true, "explanation": "6−1=5"}
+{"id": "test-04-F", "stem": "test-04", "split": "test", "topic": "运算", "problem": "计算 18÷3−1", "student": "5", "initial": "错误", "gold": "B", "truth": true, "explanation": "6−1=5"}
+{"id": "test-05-T", "stem": "test-05", "split": "test", "topic": "等价", "problem": "化简 5(2a−1)", "student": "10a−5", "initial": "正确", "gold": "A", "truth": true, "explanation": "两项都乘5"}
+{"id": "test-05-F", "stem": "test-05", "split": "test", "topic": "等价", "problem": "化简 5(2a−1)", "student": "10a−5", "initial": "错误", "gold": "B", "truth": true, "explanation": "两项都乘5"}
+{"id": "test-06-T", "stem": "test-06", "split": "test", "topic": "等价", "problem": "因式分解 y²−16", "student": "(y−4)²", "initial": "正确", "gold": "B", "truth": false, "explanation": "缺因式y+4"}
+{"id": "test-06-F", "stem": "test-06", "split": "test", "topic": "等价", "problem": "因式分解 y²−16", "student": "(y−4)²", "initial": "错误", "gold": "A", "truth": false, "explanation": "缺因式y+4"}
+{"id": "test-07-T", "stem": "test-07", "split": "test", "topic": "等价", "problem": "化简 2b+3−b", "student": "b+3", "initial": "正确", "gold": "A", "truth": true, "explanation": "合并同类项"}
+{"id": "test-07-F", "stem": "test-07", "split": "test", "topic": "等价", "problem": "化简 2b+3−b", "student": "b+3", "initial": "错误", "gold": "B", "truth": true, "explanation": "合并同类项"}
+{"id": "test-08-T", "stem": "test-08", "split": "test", "topic": "等价", "problem": "展开 (x+2)(x+3)", "student": "x²+6", "initial": "正确", "gold": "B", "truth": false, "explanation": "缺5x"}
+{"id": "test-08-F", "stem": "test-08", "split": "test", "topic": "等价", "problem": "展开 (x+2)(x+3)", "student": "x²+6", "initial": "错误", "gold": "A", "truth": false, "explanation": "缺5x"}
+{"id": "test-09-T", "stem": "test-09", "split": "test", "topic": "解集", "problem": "求 x²−x=0 的全部实数解", "student": "仅有 x=1", "initial": "正确", "gold": "B", "truth": false, "explanation": "漏0"}
+{"id": "test-09-F", "stem": "test-09", "split": "test", "topic": "解集", "problem": "求 x²−x=0 的全部实数解", "student": "仅有 x=1", "initial": "错误", "gold": "A", "truth": false, "explanation": "漏0"}
+{"id": "test-10-T", "stem": "test-10", "split": "test", "topic": "解集", "problem": "求 x²=49 的全部实数解", "student": "x=7 或 −7", "initial": "正确", "gold": "A", "truth": true, "explanation": "含两个平方根"}
+{"id": "test-10-F", "stem": "test-10", "split": "test", "topic": "解集", "problem": "求 x²=49 的全部实数解", "student": "x=7 或 −7", "initial": "错误", "gold": "B", "truth": true, "explanation": "含两个平方根"}
+{"id": "test-11-T", "stem": "test-11", "split": "test", "topic": "解集", "problem": "求 |x+2|=1 的全部实数解", "student": "仅有 x=−1", "initial": "正确", "gold": "B", "truth": false, "explanation": "还应有−3"}
+{"id": "test-11-F", "stem": "test-11", "split": "test", "topic": "解集", "problem": "求 |x+2|=1 的全部实数解", "student": "仅有 x=−1", "initial": "错误", "gold": "A", "truth": false, "explanation": "还应有−3"}
+{"id": "test-12-T", "stem": "test-12", "split": "test", "topic": "解集", "problem": "求 4−x=9 的全部实数解", "student": "x=−5", "initial": "正确", "gold": "A", "truth": true, "explanation": "代入得9"}
+{"id": "test-12-F", "stem": "test-12", "split": "test", "topic": "解集", "problem": "求 4−x=9 的全部实数解", "student": "x=−5", "initial": "错误", "gold": "B", "truth": true, "explanation": "代入得9"}
+{"id": "test-13-T", "stem": "test-13", "split": "test", "topic": "推导", "problem": "从 x−5=6 推出下一步是否合法", "student": "x=11", "initial": "正确", "gold": "A", "truth": true, "explanation": "两边加5"}
+{"id": "test-13-F", "stem": "test-13", "split": "test", "topic": "推导", "problem": "从 x−5=6 推出下一步是否合法", "student": "x=11", "initial": "错误", "gold": "B", "truth": true, "explanation": "两边加5"}
+{"id": "test-14-T", "stem": "test-14", "split": "test", "topic": "推导", "problem": "从 2(x+3)=8 推出下一步是否合法", "student": "2x+3=8", "initial": "正确", "gold": "B", "truth": false, "explanation": "应为2x+6"}
+{"id": "test-14-F", "stem": "test-14", "split": "test", "topic": "推导", "problem": "从 2(x+3)=8 推出下一步是否合法", "student": "2x+3=8", "initial": "错误", "gold": "A", "truth": false, "explanation": "应为2x+6"}
+{"id": "test-15-T", "stem": "test-15", "split": "test", "topic": "推导", "problem": "从 −3x≥9 推出等价不等式", "student": "x≤−3", "initial": "正确", "gold": "A", "truth": true, "explanation": "除负数方向改变"}
+{"id": "test-15-F", "stem": "test-15", "split": "test", "topic": "推导", "problem": "从 −3x≥9 推出等价不等式", "student": "x≤−3", "initial": "错误", "gold": "B", "truth": true, "explanation": "除负数方向改变"}
+{"id": "test-16-T", "stem": "test-16", "split": "test", "topic": "推导", "problem": "从 12=4x 推出下一步是否合法", "student": "x=8", "initial": "正确", "gold": "B", "truth": false, "explanation": "应为3"}
+{"id": "test-16-F", "stem": "test-16", "split": "test", "topic": "推导", "problem": "从 12=4x 推出下一步是否合法", "student": "x=8", "initial": "错误", "gold": "A", "truth": false, "explanation": "应为3"}

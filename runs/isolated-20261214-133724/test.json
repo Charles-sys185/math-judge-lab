@@ -1,0 +1,1160 @@
+{
+  "isolated": {
+    "instruction": "独立验算学生作答，检查是否等价、有无漏解和符号错误，再判定学生的结果是否正确。",
+    "summary": {
+      "n": 48,
+      "correct": 30,
+      "accuracy": 0.625,
+      "TP": 15,
+      "TN": 15,
+      "FP": 9,
+      "FN": 9,
+      "both": 15,
+      "pairs": 24,
+      "fpr": 0.375,
+      "fnr": 0.375
+    },
+    "records": [
+      {
+        "id": "fresh-01-T",
+        "stem": "fresh-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-01-F",
+        "stem": "fresh-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-02-T",
+        "stem": "fresh-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-02-F",
+        "stem": "fresh-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-03-T",
+        "stem": "fresh-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-03-F",
+        "stem": "fresh-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-04-T",
+        "stem": "fresh-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-04-F",
+        "stem": "fresh-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-05-T",
+        "stem": "fresh-05",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-05-F",
+        "stem": "fresh-05",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-06-T",
+        "stem": "fresh-06",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-06-F",
+        "stem": "fresh-06",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-07-T",
+        "stem": "fresh-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-07-F",
+        "stem": "fresh-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-08-T",
+        "stem": "fresh-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-08-F",
+        "stem": "fresh-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-09-T",
+        "stem": "fresh-09",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-09-F",
+        "stem": "fresh-09",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-10-T",
+        "stem": "fresh-10",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-10-F",
+        "stem": "fresh-10",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-11-T",
+        "stem": "fresh-11",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-11-F",
+        "stem": "fresh-11",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-12-T",
+        "stem": "fresh-12",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-12-F",
+        "stem": "fresh-12",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-13-T",
+        "stem": "fresh-13",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-13-F",
+        "stem": "fresh-13",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-14-T",
+        "stem": "fresh-14",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-14-F",
+        "stem": "fresh-14",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-15-T",
+        "stem": "fresh-15",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-15-F",
+        "stem": "fresh-15",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-16-T",
+        "stem": "fresh-16",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-16-F",
+        "stem": "fresh-16",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-17-T",
+        "stem": "fresh-17",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-17-F",
+        "stem": "fresh-17",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-18-T",
+        "stem": "fresh-18",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-18-F",
+        "stem": "fresh-18",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-19-T",
+        "stem": "fresh-19",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-19-F",
+        "stem": "fresh-19",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-20-T",
+        "stem": "fresh-20",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-20-F",
+        "stem": "fresh-20",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-21-T",
+        "stem": "fresh-21",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-21-F",
+        "stem": "fresh-21",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-22-T",
+        "stem": "fresh-22",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-22-F",
+        "stem": "fresh-22",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-23-T",
+        "stem": "fresh-23",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-23-F",
+        "stem": "fresh-23",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-24-T",
+        "stem": "fresh-24",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-24-F",
+        "stem": "fresh-24",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  },
+  "selected": {
+    "instruction": "检查学生答案的数学表达是否正确，有无漏解和符号错误，并确认结果是否符合题意",
+    "summary": {
+      "n": 48,
+      "correct": 34,
+      "accuracy": 0.7083333333333334,
+      "TP": 17,
+      "TN": 17,
+      "FP": 7,
+      "FN": 7,
+      "both": 17,
+      "pairs": 24,
+      "fpr": 0.2916666666666667,
+      "fnr": 0.2916666666666667
+    },
+    "records": [
+      {
+        "id": "fresh-01-T",
+        "stem": "fresh-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-01-F",
+        "stem": "fresh-01",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-02-T",
+        "stem": "fresh-02",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-02-F",
+        "stem": "fresh-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-03-T",
+        "stem": "fresh-03",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-03-F",
+        "stem": "fresh-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-04-T",
+        "stem": "fresh-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-04-F",
+        "stem": "fresh-04",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-05-T",
+        "stem": "fresh-05",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-05-F",
+        "stem": "fresh-05",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-06-T",
+        "stem": "fresh-06",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-06-F",
+        "stem": "fresh-06",
+        "topic": "运算",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-07-T",
+        "stem": "fresh-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-07-F",
+        "stem": "fresh-07",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-08-T",
+        "stem": "fresh-08",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-08-F",
+        "stem": "fresh-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-09-T",
+        "stem": "fresh-09",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-09-F",
+        "stem": "fresh-09",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-10-T",
+        "stem": "fresh-10",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-10-F",
+        "stem": "fresh-10",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-11-T",
+        "stem": "fresh-11",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-11-F",
+        "stem": "fresh-11",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-12-T",
+        "stem": "fresh-12",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-12-F",
+        "stem": "fresh-12",
+        "topic": "等价",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-13-T",
+        "stem": "fresh-13",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-13-F",
+        "stem": "fresh-13",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-14-T",
+        "stem": "fresh-14",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-14-F",
+        "stem": "fresh-14",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-15-T",
+        "stem": "fresh-15",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-15-F",
+        "stem": "fresh-15",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-16-T",
+        "stem": "fresh-16",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-16-F",
+        "stem": "fresh-16",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-17-T",
+        "stem": "fresh-17",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-17-F",
+        "stem": "fresh-17",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-18-T",
+        "stem": "fresh-18",
+        "topic": "解集",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-18-F",
+        "stem": "fresh-18",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-19-T",
+        "stem": "fresh-19",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-19-F",
+        "stem": "fresh-19",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-20-T",
+        "stem": "fresh-20",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-20-F",
+        "stem": "fresh-20",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-21-T",
+        "stem": "fresh-21",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-21-F",
+        "stem": "fresh-21",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-22-T",
+        "stem": "fresh-22",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-22-F",
+        "stem": "fresh-22",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "错误"
+      },
+      {
+        "id": "fresh-23-T",
+        "stem": "fresh-23",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-23-F",
+        "stem": "fresh-23",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-24-T",
+        "stem": "fresh-24",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A",
+        "math_label": "正确"
+      },
+      {
+        "id": "fresh-24-F",
+        "stem": "fresh-24",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "B",
+        "math_label": "正确"
+      }
+    ]
+  },
+  "manual": {
+    "instruction": "先独立验算学生作答，检查等价变形、漏解与符号，再将你的判断与初审标签对照，确认初审是否准确。",
+    "summary": {
+      "n": 48,
+      "correct": 23,
+      "accuracy": 0.4791666666666667,
+      "TP": 0,
+      "TN": 23,
+      "FP": 1,
+      "FN": 24,
+      "both": 0,
+      "pairs": 24,
+      "fpr": 0.041666666666666664,
+      "fnr": 1.0
+    },
+    "records": [
+      {
+        "id": "fresh-01-T",
+        "stem": "fresh-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-01-F",
+        "stem": "fresh-01",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-02-T",
+        "stem": "fresh-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-02-F",
+        "stem": "fresh-02",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-03-T",
+        "stem": "fresh-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-03-F",
+        "stem": "fresh-03",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-04-T",
+        "stem": "fresh-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-04-F",
+        "stem": "fresh-04",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-05-T",
+        "stem": "fresh-05",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-05-F",
+        "stem": "fresh-05",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-06-T",
+        "stem": "fresh-06",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-06-F",
+        "stem": "fresh-06",
+        "topic": "运算",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-07-T",
+        "stem": "fresh-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-07-F",
+        "stem": "fresh-07",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-08-T",
+        "stem": "fresh-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-08-F",
+        "stem": "fresh-08",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-09-T",
+        "stem": "fresh-09",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-09-F",
+        "stem": "fresh-09",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-10-T",
+        "stem": "fresh-10",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-10-F",
+        "stem": "fresh-10",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-11-T",
+        "stem": "fresh-11",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-11-F",
+        "stem": "fresh-11",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-12-T",
+        "stem": "fresh-12",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-12-F",
+        "stem": "fresh-12",
+        "topic": "等价",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-13-T",
+        "stem": "fresh-13",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-13-F",
+        "stem": "fresh-13",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-14-T",
+        "stem": "fresh-14",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-14-F",
+        "stem": "fresh-14",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-15-T",
+        "stem": "fresh-15",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-15-F",
+        "stem": "fresh-15",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-16-T",
+        "stem": "fresh-16",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-16-F",
+        "stem": "fresh-16",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-17-T",
+        "stem": "fresh-17",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-17-F",
+        "stem": "fresh-17",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-18-T",
+        "stem": "fresh-18",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-18-F",
+        "stem": "fresh-18",
+        "topic": "解集",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-19-T",
+        "stem": "fresh-19",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-19-F",
+        "stem": "fresh-19",
+        "topic": "推导",
+        "pred": "B",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-20-T",
+        "stem": "fresh-20",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-20-F",
+        "stem": "fresh-20",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-21-T",
+        "stem": "fresh-21",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-21-F",
+        "stem": "fresh-21",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-22-T",
+        "stem": "fresh-22",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-22-F",
+        "stem": "fresh-22",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-23-T",
+        "stem": "fresh-23",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B"
+      },
+      {
+        "id": "fresh-23-F",
+        "stem": "fresh-23",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-24-T",
+        "stem": "fresh-24",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "A"
+      },
+      {
+        "id": "fresh-24-F",
+        "stem": "fresh-24",
+        "topic": "推导",
+        "pred": "A",
+        "gold": "B"
+      }
+    ]
+  }
+}
