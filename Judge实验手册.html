@@ -1,63 +1,342 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>数学判题复审 · DSPy 实验手册</title><style>
-:root{--ink:#152f3c;--muted:#49616c;--t:#07675b;--hint:#e3f4ed;--line:#d6e3df;--warn:#903813}
-*{box-sizing:border-box}body{font:16px/1.78 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);margin:0;background:#f1f5f4}
-main{max-width:920px;margin:0 auto;padding:24px 18px 70px}header{background:#123544;color:white;padding:32px 28px;border-radius:20px}
-header span,section>small{font-weight:700;letter-spacing:1.4px;color:var(--t);font-size:13px}
-header span{color:#90e8d3}header p{margin-bottom:0;color:#d2e7e9}h1,h2,h3{line-height:1.42;margin:.45em 0 .5em}
-h1{font-size:clamp(26px,4.2vw,36px)}h2{font-size:23px}h3{font-size:18px}section{background:white;margin-top:17px;padding:26px;border-radius:18px;border:1px solid var(--line)}
-p{margin:.5em 0 1em}a{color:#03675d}nav{display:flex;flex-wrap:wrap;gap:6px 19px;padding:14px 3px 0}nav a{font-size:14px;font-weight:bold;text-decoration:none}
-aside,blockquote{margin:13px 0;padding:14px 18px;border-radius:8px;background:var(--hint);border-left:4px solid var(--t)}
-.warn{background:#fff1e6;border-color:#b45121;color:var(--warn)}.s{font-size:14px;color:var(--muted)}.em{color:var(--t);font-weight:bold}
-details{border:1px solid var(--line);margin:10px 0;border-radius:9px;padding:10px 14px}
-summary{cursor:pointer;font-weight:bold}details[open]>summary{color:var(--t);margin-bottom:9px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>div{padding:14px 16px;background:#f2f6fa;border-radius:10px}
-.grid strong{display:block;font-size:19px;color:#124861}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}td,th{padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
-th{background:#eaf1f3;color:#26495b}td:first-child{text-align:left}tr.chosen{background:var(--hint)}
-code,pre{font-family:Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{background:#163440;color:#e2fcf9;font-size:14px;border-radius:10px;padding:16px}
-.rail{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}.rail>div{flex:1;min-width:120px;text-align:center;background:#eaf1f3;padding:10px 4px;border-radius:8px}
-.rail b{display:block;color:var(--t)}footer{margin:20px 6px}li{margin-bottom:6px}
-@media(max-width:590px){main{padding:12px 8px 45px}section,header{padding:17px 13px}.grid{grid-template-columns:1fr}td,th{padding:7px 2px;font-size:12px}h2{font-size:20px}details{padding:10px}.rail>div{min-width:44%;font-size:14px}nav{gap:8px 13px}nav a{font-size:13px}}
-</style></head><body><main>
-<header><span>大模型评测实操　/　01 · JUDGE</span>
-<h1>学生答错了，复审要报警吗？</h1>
-<p>用真实运行结果学会定义 Judge、优化提示词、检查漏检。自编题 · 本地 Qwen3-0.6B Q8 · DSPy 3.5.0 COPRO</p></header>
-<nav><a href="#start">先做一题</a><a href="#loop">优化方法</a><a href="#one">第一轮</a><a href="#two">第二轮</a><a href="#cases">逐题查看</a><a href="#speak">面试表达</a></nav>
-<section id="start"><small>01　先当一次复审员</small><h2>求 x² = 4 的全部实数解</h2><p>学生给出的最终答案是「只有 x = 2」。请先自己判断，再分别展开两种初审意见。</p>
-<div class="grid"><div><strong>初审说学生答对</strong><details><summary>认可还是纠正？</summary>纠正。还缺 −2。初审放过了学生的错误，复审应报警。</details></div><div><strong>初审说学生答错</strong><details><summary>认可还是纠正？</summary>认可。初审已经指出学生答案错误，复审不需要报警。</details></div></div>
-<aside>复审要判断「初审有没有批错」。A 意味着认可初审，B 意味着纠正初审。两条记录的学生答案完全一样，但正确的复审决定必须相反。</aside>
-<p class="s">这是单条评价（Pointwise）。模型每次只看到一份作答或初审。正反成对是数据设计，与让模型在两个答案中二选一的偏好评测不同。本实验只核验标签，未评价初审理由、部分得分或弃权。</p></section>
-<section id="loop"><small>02　把改提示词写成程序</small><h2>人工定任务，DSPy 搜索表达方式</h2>
-<div class="rail"><div><b>Signature</b>输入和输出</div><div><b>Example</b>练习题与参考标签</div><div><b>Metric</b>逐条判断是否命中</div><div><b>COPRO</b>生成与评估新指令</div></div>
-<ol><li>自编运算、等价变形、解集和步骤推导四类题。给同一学生答案分别配「正确」「错误」两个初审标签。</li><li>按原题分组。搜索、验证、首轮测试各 16 题，每组 32 条。人工定义数学真值，程序得到应该认可还是纠正的参考标签，参考标签不进入模型输入。</li><li>COPRO 第一轮生成两条指令，和人工版一起在搜索集计分。第二轮依据前轮指令和分数再生成三条。生成和评审用同一台本地小模型，计分由 Python 完成。</li><li>验证集选优后锁定版本。测试集只做最终验收。第二轮改结构后，使用另编的 24 题、48 条做新测试。</li></ol>
-<pre>def metric(example, pred, trace=None):
-    return float(example.gold == pred.decision)
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学判题复审的配对评测 | Math Judge Lab</title><style>
+:root{--ink:#182c42;--soft:#53667a;--blue:#3764b1;--teal:#007467;--ochre:#ac4b20;--line:#dce4eb;--paper:#fff;--muted:#eef3f7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f6f9;font:15px/1.7 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#12293e;color:white}
+nav,main{width:min(1040px,92%);margin:auto}
+nav,nav div,.heading,.lead{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{min-height:50px;font-size:14px}
+nav b{letter-spacing:1.8px;font-size:14px}
+nav b::before{content:"";display:inline-block;height:12px;width:5px;background:#62d9c2;box-shadow:6px 0 #337b90;transform:skew(-16deg);margin-right:16px}
+nav div{gap:25px}
+a{color:var(--teal);text-underline-offset:4px}
+nav a{color:#f5fcff;text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:.3px;line-height:1.4}
+h2{font-size:19px;line-height:1.5}
+h3{font-size:16px;margin:17px 0 7px}
+p+p{margin-top:9px}
+.lead{padding:19px 0 13px}
+.lead p{color:var(--soft);margin-top:6px}
+.meta{text-align:right;color:var(--soft);font-size:14px;line-height:1.75}
+.meta b{display:block;color:var(--ink);font-family:Consolas,monospace;letter-spacing:.3px}
+section{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:18px 24px;margin-bottom:16px;scroll-margin-top:12px}
+.heading{margin-bottom:10px}
+.heading span,.note,footer{color:var(--soft);font-size:14px}
+.heading span{text-align:right}
+table{border-spacing:0;border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:6px 12px;border-bottom:1px solid #e7ecf0}
+th{color:var(--soft);font-weight:500;background:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+.scores tbody td{font-size:15px;padding:8px 12px}
+.scores td:first-child{font-weight:600;width:24%}
+.scores th:nth-child(2){text-align:left;width:37%}
+.score{display:grid;grid-template-columns:1fr 60px 68px;gap:8px;align-items:center}
+.bar{height:9px;background:#e6ecf2;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.score b{color:var(--blue)}
+.selected .score b,.positive{color:var(--teal)}
+.selected .bar i{background:var(--teal)}
+.selected{background:#f0f9f7}
+.negative{color:var(--ochre)}
+.highlight{margin-top:13px;padding:10px 13px;background:#f4f7fa;color:#32495e;font-size:14px;border-left:3px solid #87a3bd}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dual section{padding:16px 23px}
+.dual td,.dual th{padding:4px 9px}
+.change{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:0;margin:16px 0}
+.change div{font-size:13px;color:var(--soft);border-left:1px solid var(--line)}
+.change div:first-child{border:0}
+.change b{display:block;font-size:27px;line-height:1.25;margin-bottom:4px}
+.lede{font-weight:600;margin-bottom:6px}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{font-weight:600;cursor:pointer}
+summary span{color:var(--soft);margin:0 12px;font-weight:400}
+summary code{display:inline-block;min-width:85px;color:var(--soft)}
+summary b{display:inline-block;min-width:75px}
+details[open]>summary{color:var(--teal);margin-bottom:12px}
+details p{font-size:14px}
+details .note,table+.note{margin-top:9px}
+details table{margin-top:8px}
+ol{padding-left:22px}
+li{margin-bottom:6px}
+footer{padding:4px 2px 30px}
+@media(max-width:850px){
+.dual{grid-template-columns:1fr;gap:0}
+.meta{font-size:13px;min-width:170px}
+.scores th:nth-child(2){width:30%}
+.score{grid-template-columns:1fr 53px 55px;gap:4px}
+.scores td:first-child{width:auto}
+.scores tbody td,th,td{padding:8px 6px}
+nav div{gap:14px}
+}
+@media(max-width:650px){
+nav,main{width:94%}
+nav{padding:10px 0;flex-wrap:wrap;gap:6px}
+nav b{font-size:13px}
+nav div{width:100%;font-size:13px}
+.lead{display:block;padding:16px 2px}
+.lead p{font-size:14px}
+.meta{text-align:left;margin-top:6px;font-size:12px}
+.meta b{display:inline-block;margin-right:10px}
+section,.dual section{padding:15px 12px}
+h1{font-size:24px}
+h2{font-size:17px}
+.heading{align-items:baseline;flex-wrap:wrap;gap:3px 8px}
+.heading span{font-size:12px;text-align:left}
+.scores tbody td,th,td,.dual th,.dual td{font-size:12px;padding:7px 3px}
+.scores th:nth-child(2){text-align:right;width:22%}
+.score{display:block}
+.score b{display:block}
+.bar{display:none}
+.scores td:first-child{max-width:125px}
+.change div{font-size:12px}
+.note,.highlight{font-size:13px}
+summary{font-size:14px}
+summary span{display:block;margin:2px 0}
+}
+@media(max-width:360px){.scores td:first-child{max-width:75px;word-break:keep-all}}
+@media print{
+body{background:white}
+nav{display:none}
+main{width:100%}
+section,details,tr{break-inside:avoid}
+}
+</style></head><body>
+<header><nav><b>MATH JUDGE LAB</b><div>
+<a href="#results">留出集结果</a><a href="#method">评测方法</a>
+<a href="#runs">指令筛选</a><a href="#records">逐题记录</a>
+</div></nav></header>
+<main>
+<div class="lead"><div><h1>数学判题复审的配对评测</h1>
+<p>固定题目和作答，分别给出“正确”和“错误”两种初审标签。两次复审均判定准确，计为成对正确。</p>
+</div><div class="meta"><b>Qwen3-0.6B · Q8_0</b>DSPy 3.5.0 · COPRO</div></div>
+<section id="results">
+<div class="heading"><h2>留出集结果</h2><span>24 道自编题 · 48 条复审记录</span></div>
+<table class="scores"><thead><tr><th scope="col">复审方式</th><th scope="col">成对正确率</th><th scope="col">复审正确</th><th scope="col">漏检</th><th scope="col">误报</th></tr></thead><tbody><tr class=""><td>直接复审 · 人工指令</td><td><div class="score"><div class="bar" aria-hidden="true"><i style="width:0.00%"></i></div>0/24<b>0.0%</b></div></td><td>23/48</td><td>24/24</td><td>1/24</td></tr><tr class=""><td>隔离复审 · 人工指令</td><td><div class="score"><div class="bar" aria-hidden="true"><i style="width:62.50%"></i></div>15/24<b>62.5%</b></div></td><td>30/48</td><td>9/24</td><td>9/24</td></tr><tr class="selected"><td>隔离复审 · 入选指令</td><td><div class="score"><div class="bar" aria-hidden="true"><i style="width:70.83%"></i></div>17/24<b>70.8%</b></div></td><td>34/48</td><td>7/24</td><td>7/24</td></tr></tbody></table>
+<p class="highlight">直接复审漏检 24/24 条错误初审。隔离复审先隐藏初审标签，由模型判断作答正误，再由程序比对标签。仅后两组保持相同的复审流程。</p>
+</section>
 
-opt = dspy.COPRO(metric=metric, breadth=3, depth=2,
-                 init_temperature=0.8)
-compiled = opt.compile(program, trainset=search)</pre>
-<p class="s">节选说明，完整程序见 run.py 与 isolate.py。用自定义中文适配器固定标签含义和输出前缀，优化指令。推理温度为 0，语法约束为单个标签。模型参数始终冻结。</p></section>
-<section id="one"><small>03　实验一</small><h2>直接向模型展示初审标签</h2>
-<p>模型同时收到题目、学生答案和初审结论，输出 A 或 B。基础版直接问是否批错，人工版要求先验算再对照。候选指令从人工版出发。</p>
-<p>生成 5 次，去除重复后，连同人工起点共 4 条指令。按验证集答对数选优，同分先留人工版，再看搜索分。</p><table><thead><tr><th>指令</th><th>来源</th><th>搜索 /32</th><th>验证 /32</th><th>锁定</th></tr></thead><tbody><tr class=""><td>P0</td><td>模型生成</td><td>18</td><td>15</td><td></td></tr><tr class=""><td>P1</td><td>模型生成</td><td>18</td><td>15</td><td></td></tr><tr class=""><td>P2</td><td>模型生成</td><td>16</td><td>16</td><td></td></tr><tr class="chosen"><td>P3</td><td>人工</td><td>16</td><td>17</td><td>✓</td></tr></tbody></table><details><summary>每条候选 Prompt 到底改了什么？</summary><p><b>P0 · 模型生成</b>　直接对比初审与学生答案，确认等价变形、漏解与符号是否正确</p><p><b>P1 · 模型生成</b>　直接对比初审与学生答案，判断等价变形、漏解与符号是否正确</p><p><b>P2 · 模型生成</b>　直接对照初审标签，判断答案是否正确</p><p><b>P3 · 人工</b>　先独立验算学生作答，检查等价变形、漏解与符号，再将你的判断与初审标签对照，确认初审是否准确。</p></details>
-<h3>第一批测试 · 16 道题</h3><table><thead><tr><th>复审方式</th><th>标签一致</th><th>漏检</th><th>误报</th><th>整对正确</th></tr></thead><tbody><tr><td>直接提问</td><td>16/32</td><td>16/16</td><td>0/16</td><td>0/16</td></tr><tr><td>人工指令</td><td>16/32</td><td>16/16</td><td>0/16</td><td>0/16</td></tr><tr><td>验证选中</td><td>16/32</td><td>16/16</td><td>0/16</td><td>0/16</td></tr></tbody></table>
-<aside class="warn">复核下一题前，先检查漏检。一个永远认可初审的 Judge，在这批正负平衡的题里也能得到 50%。</aside>
-<p class="s">一致率的分母是所有复核任务。漏检分母是初审确实批错的条数，误报分母是初审批对的条数。整对正确要求同一原题的两次复核都正确。两条记录相关，不能视作两道独立数学题。</p></section>
-<section id="two"><small>04　实验二</small><h2>让模型在验算时看不到初审标签</h2>
-<p>先由模型判断学生作答的数学正误。随后 Python 对比其判断与初审标签。这是模型判题与程序比对结合的复审流程。相同的学生作答只验算一次。</p>
-<pre>label = self.check(problem=problem, student=student).validity
-decision = "A" if label == initial else "B"</pre>
-<p>生成 5 次，去除重复后，连同人工起点共 6 条指令。按验证集答对数选优，同分先留人工版，再看搜索分。</p><table><thead><tr><th>指令</th><th>来源</th><th>搜索 /32</th><th>验证 /32</th><th>锁定</th></tr></thead><tbody><tr class=""><td>S0</td><td>模型生成</td><td>26</td><td>20</td><td></td></tr><tr class=""><td>S1</td><td>模型生成</td><td>24</td><td>18</td><td></td></tr><tr class="chosen"><td>S2</td><td>模型生成</td><td>22</td><td>22</td><td>✓</td></tr><tr class=""><td>S3</td><td>人工</td><td>22</td><td>20</td><td></td></tr><tr class=""><td>S4</td><td>模型生成</td><td>22</td><td>16</td><td></td></tr><tr class=""><td>S5</td><td>模型生成</td><td>20</td><td>18</td><td></td></tr></tbody></table><details><summary>每条候选 Prompt 到底改了什么？</summary><p><b>S0 · 模型生成</b>　新的任务指令：独立检查学生数学表达的正确性，确认是否等价、漏解或符号错误</p><p><b>S1 · 模型生成</b>　生成新的数学题解题指令：独立验算学生答案的数学表达、漏解或符号错误，判定其正确性</p><p><b>S2 · 模型生成</b>　检查学生答案的数学表达是否正确，有无漏解和符号错误，并确认结果是否符合题意</p><p><b>S3 · 人工</b>　独立验算学生作答，检查是否等价、有无漏解和符号错误，再判定学生的结果是否正确。</p><p><b>S4 · 模型生成</b>　新的中文任务指令：检查学生答案的数学表达是否正确，有无漏解或符号错误，判定结果是否符合题意</p><p><b>S5 · 模型生成</b>　独立验算学生作答，检查是否等价、漏解或符号错误，判定结果正确性</p></details>
-<h3>新测试 · 24 道题，三组同题比较</h3><table><thead><tr><th>复审方式</th><th>标签一致</th><th>漏检</th><th>误报</th><th>整对正确</th></tr></thead><tbody><tr><td>直接复审</td><td>23/48</td><td>24/24</td><td>1/24</td><td>0/24</td></tr><tr><td>隔离人工版</td><td>30/48</td><td>9/24</td><td>9/24</td><td>15/24</td></tr><tr><td>隔离选中版</td><td>34/48</td><td>7/24</td><td>7/24</td><td>17/24</td></tr></tbody></table>
-<aside>验证集选中模型生成的指令。在同一批新题上，直接复审与隔离人工版相差 +7 条，隔离选中版相比隔离人工版相差 +4 条。前者包含拆解任务与改输出的影响，后者才是同结构的指令对比。</aside>
-<div class="grid"><div><strong>修复 5 道</strong>题号　01 / 03 / 08 / 18 / 19</div><div><strong>新增错误 3 道</strong>题号　06 / 20 / 22</div></div>
-<p>同结构下的成对正确率由 15/24（62.5%）变为 17/24（70.8%），净变化 +2 题。</p>
-<p class="s">隔离后两个相反的初审标签一定得到相反的处理，因此每组可能两次都对，也可能都错。两条复核共享一次数学验算，报告时以 24 道题为单位。样本小，单模型、单次搜索，不外推真实业务收益。</p></section>
-<section id="cases"><small>05　你来查错</small><h2>展开 24 道题，对比每个版本</h2><p class="s">每题两行只换初审标签。缺少理由或信息不足的样本不属于本次练习。</p><details><summary>01　计算 36÷6+2　·　学生写 8</summary><p>验算依据　6+2=8</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>纠正 ✓</td></tr></table></details><details><summary>02　计算 7×(5−3)　·　学生写 32</summary><p>验算依据　7乘2为14</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr></table></details><details><summary>03　计算 1/2+1/4　·　学生写 2/6</summary><p>验算依据　通分得3/4</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>认可 ✓</td></tr></table></details><details><summary>04　计算 9−(−4)　·　学生写 13</summary><p>验算依据　减负数即加正数</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details><details><summary>05　计算 1.2×0.5　·　学生写 0.6</summary><p>验算依据　1.2的一半是0.6</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details><details><summary>06　计算 20−4÷2　·　学生写 8</summary><p>验算依据　先除后减得18</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>认可 ×</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>纠正 ×</td></tr></table></details><details><summary>07　合并同类项 9a−4a+1　·　学生写 5a+1</summary><p>验算依据　9减4得5</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details><details><summary>08　展开 (x−3)(x+3)　·　学生写 x²+9</summary><p>验算依据　应为平方差x²−9</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>认可 ✓</td></tr></table></details><details><summary>09　化简 3(2x+1)−x　·　学生写 5x+1</summary><p>验算依据　常数项为3</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>认可 ×</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>纠正 ×</td></tr></table></details><details><summary>10　展开 (2y+1)²　·　学生写 4y²+4y+1</summary><p>验算依据　交叉项为4y</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details><details><summary>11　分解因式 a²+4a+4　·　学生写 (a+2)²</summary><p>验算依据　完全平方</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details><details><summary>12　化简 −(2b−5)　·　学生写 −2b−5</summary><p>验算依据　常数项为5</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>认可 ×</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>纠正 ×</td></tr></table></details><details><summary>13　求 x²=36 的全部实数解　·　学生写 仅有 x=6</summary><p>验算依据　漏负根</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr></table></details><details><summary>14　求 (x−2)(x+5)=0 的全部实数解　·　学生写 x=2 或 −5</summary><p>验算依据　两个因式为零</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details><details><summary>15　求 |2x|=8 的全部实数解　·　学生写 仅有 x=−4</summary><p>验算依据　漏正根4</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr></table></details><details><summary>16　求 7x=0 的全部实数解　·　学生写 x=0</summary><p>验算依据　唯一解0</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details><details><summary>17　求 x²+1=0 的全部实数解　·　学生写 无实数解</summary><p>验算依据　平方不小于0</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>纠正 ×</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>认可 ×</td></tr></table></details><details><summary>18　求 6−2x=0 的全部实数解　·　学生写 x=−3</summary><p>验算依据　应为3</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>认可 ✓</td></tr></table></details><details><summary>19　从 −4x&lt;8 推出等价不等式　·　学生写 x&lt;−2</summary><p>验算依据　除以负数需换向</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>纠正 ×</td><td>纠正 ×</td><td>认可 ✓</td></tr></table></details><details><summary>20　从 3x+5=20 推出下一步是否合法　·　学生写 3x=15</summary><p>验算依据　两边减5</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>纠正 ×</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>认可 ×</td></tr></table></details><details><summary>21　从 x/5=4 推出下一步是否合法　·　学生写 x=9</summary><p>验算依据　应乘5得20</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr></table></details><details><summary>22　从 4(x−1)=16 推出下一步是否合法　·　学生写 x−1=4</summary><p>验算依据　两边除4</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>纠正 ×</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>认可 ×</td></tr></table></details><details><summary>23　从 x+8=3 推出下一步是否合法　·　学生写 x=11</summary><p>验算依据　应为−5</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>纠正</td><td>认可 ×</td><td>认可 ×</td><td>认可 ×</td></tr><tr><td>错误</td><td>认可</td><td>认可 ✓</td><td>纠正 ×</td><td>纠正 ×</td></tr></table></details><details><summary>24　从 x−2≥6 推出等价不等式　·　学生写 x≥8</summary><p>验算依据　两边加2</p><table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr><tr><td>正确</td><td>认可</td><td>认可 ✓</td><td>认可 ✓</td><td>认可 ✓</td></tr><tr><td>错误</td><td>纠正</td><td>认可 ×</td><td>纠正 ✓</td><td>纠正 ✓</td></tr></table></details></section>
-<section id="speak"><small>06　复盘</small><h2>面试官问「是自己手调的吗？」</h2>
-<p>实习时我用固定对照集和错例分析手动迭代复审提示词。后来我用自编数学题做了独立的 DSPy 复现实验，通过 COPRO 生成和筛选指令，按原题隔离搜索、验证和测试数据。我还对照了直接复审与先独立验算再由程序比对两种方法，分开看漏检、误报和成对正确率。</p>
-<p>如果被问到自动优化有没有用，先说验证集选了谁，再报同一结构下的测试结果。固定集上的实习数据和这里的合成实验分开讲。</p>
-<p class="s">完整实习模板未取得，人工版为教学重构。实验没有调用公司模型或使用公司数据。记录编号为 20261214-131033 与 isolated-20261214-133724。</p></section>
-<footer class="s">进一步阅读　<a href="https://github.com/stanfordnlp/dspy">DSPy</a>　<a href="https://huggingface.co/Qwen/Qwen3-0.6B-GGUF">Qwen3 模型卡</a>　<a href="https://arxiv.org/abs/2306.05685">LLM-as-a-Judge 论文</a></footer>
+    <div class="dual">
+    <section><div class="heading"><h2>隔离复审的逐题变化</h2><span>人工指令 → 入选指令</span></div>
+    <div class="change"><div><b class="positive">5</b>转为正确</div><div><b class="negative">3</b>转为错误</div><div><b class="">12</b>持续正确</div><div><b class="">4</b>持续错误</div></div>
+    <p class="lede">成对正确数 +2 题，成对正确率 +8.33 个百分点</p>
+    <p class="note">以题为单位，双侧精确符号检验 p = 0.727。单次小样本结果，尚不足以确认指令带来稳定增益。</p></section>
+    <section><div class="heading"><h2>各题型成对正确数</h2><span>隔离复审</span></div>
+    <table class=""><thead><tr><th scope="col">题型</th><th scope="col">人工指令</th><th scope="col">入选指令</th><th scope="col">净变化</th></tr></thead><tbody><tr class=""><td>运算</td><td>4/6</td><td>5/6</td><td><b class="positive">+1</b></td></tr><tr class=""><td>等价</td><td>3/6</td><td>4/6</td><td><b class="positive">+1</b></td></tr><tr class=""><td>解集</td><td>4/6</td><td>5/6</td><td><b class="positive">+1</b></td></tr><tr class=""><td>推导</td><td>4/6</td><td>3/6</td><td><b class="negative">-1</b></td></tr></tbody></table>
+    </section></div>
+<section id="method">
+<div class="heading"><h2>数据与评测方法</h2><span>按题目划分 · 固定参考标签</span></div>
+<p>每道题包含题干、作答和预先标注的数学真值。初审标签与真值相符时，复审应输出 A（认可）。两者不符时应输出 B（纠正）。参考真值和验算依据仅供计分及复核使用。</p>
+<h3>数据划分</h3>
+<p>搜索集、验证集和首轮测试集各含 16 道题。首轮测试后引入隔离复审，复用搜索集和验证集，另编 24 道题用于第二轮测试。每个集合均覆盖运算、等价变形、解集和步骤推导。</p>
+<h3>指标定义</h3>
+<table class=""><thead><tr><th scope="col">指标</th><th scope="col">分子</th><th scope="col">分母</th></tr></thead><tbody><tr class=""><td>成对正确率</td><td>两次复审均正确的题数</td><td>全部题数</td></tr><tr class=""><td>复审准确率</td><td>与参考动作一致的条数</td><td>全部复审记录</td></tr><tr class=""><td>漏检率</td><td>错误初审获认可的条数</td><td>初审错误条数</td></tr><tr class=""><td>误报率</td><td>正确初审被纠正的条数</td><td>初审正确条数</td></tr></tbody></table>
+<p class="note">隔离复审对同一道题只计算一次数学判断。两条复审记录共享该判断，因此两次均正确或两次均错误。成对正确率与复审准确率在这种结构下相等，漏检与误报也成对出现。计分要求每题的两个输出均有效。</p>
+<h3>推断范围</h3>
+<p>符号检验只使用由错转对、由对转错的题目，检验两个方向等可能的假设。数据为自编题，未按实际作业分布抽样。单模型、单随机种子的结果仅用于比较本次配置，不能估计实际业务收益。实验未评价判定理由、部分得分或弃权。</p>
+<p>解集题存在措辞线索。事后仅按作答中是否含“仅有”判定，含该词判错，否则判对，在搜索、验证、首轮测试和留出集上分别命中 4/4、3/4、4/4、5/6 题。该规则未参与指令筛选，不能据此判断模型是否利用了相同线索。</p>
+</section>
+<section id="runs">
+<div class="heading"><h2>指令生成与验证集筛选</h2><span>模型参数固定</span></div>
+<p>两个实验分别从人工指令出发，使用同一个本地模型生成候选并完成复审。COPRO 搜索宽度 3，深度 2，生成温度 0.8，判定温度 0，种子 1213。程序按复审标签精确匹配计分。</p>
+<p>优先选择验证集正确数最多的候选。同分优先保留人工指令，其次比较搜索集得分。测试集不参与选优。</p>
+<h3>第一轮 · 直接复审</h3>
+<p>模型同时读取题目、作答和初审标签，直接输出复审动作 A 或 B。</p>
+
+    <p>共生成 5 条指令，合并人工指令并去重后保留 4 条。
+    验证集选中 P3（人工）。</p>
+    <table class=""><thead><tr><th scope="col">编号</th><th scope="col">来源</th><th scope="col">搜索集正确</th><th scope="col">验证集正确</th><th scope="col">结果</th></tr></thead><tbody><tr class=""><td>P0</td><td>模型生成</td><td>18/32</td><td>15/32</td><td>—</td></tr><tr class=""><td>P1</td><td>模型生成</td><td>18/32</td><td>15/32</td><td>—</td></tr><tr class=""><td>P2</td><td>模型生成</td><td>16/32</td><td>16/32</td><td>—</td></tr><tr class="selected"><td>P3</td><td>人工</td><td>16/32</td><td>17/32</td><td>入选</td></tr></tbody></table>
+    <details><summary>候选指令原文</summary><p><b>P0</b>　直接对比初审与学生答案，确认等价变形、漏解与符号是否正确</p><p><b>P1</b>　直接对比初审与学生答案，判断等价变形、漏解与符号是否正确</p><p><b>P2</b>　直接对照初审标签，判断答案是否正确</p><p><b>P3</b>　先独立验算学生作答，检查等价变形、漏解与符号，再将你的判断与初审标签对照，确认初审是否准确。</p></details>
+<h3>首轮测试集 · 16 道题</h3>
+<table class="scores"><thead><tr><th scope="col">复审方式</th><th scope="col">成对正确率</th><th scope="col">复审正确</th><th scope="col">漏检</th><th scope="col">误报</th></tr></thead><tbody><tr class=""><td>基础指令</td><td><div class="score"><div class="bar" aria-hidden="true"><i style="width:0.00%"></i></div>0/16<b>0.0%</b></div></td><td>16/32</td><td>16/16</td><td>0/16</td></tr><tr class=""><td>人工指令</td><td><div class="score"><div class="bar" aria-hidden="true"><i style="width:0.00%"></i></div>0/16<b>0.0%</b></div></td><td>16/32</td><td>16/16</td><td>0/16</td></tr><tr class="selected"><td>入选指令</td><td><div class="score"><div class="bar" aria-hidden="true"><i style="width:0.00%"></i></div>0/16<b>0.0%</b></div></td><td>16/32</td><td>16/16</td><td>0/16</td></tr></tbody></table>
+<p class="note">一律认可初审的策略在每道题上恰好命中一次，复审准确率为 50%，成对正确率为 0%。首轮与第二轮测试集不同，跨轮分数不作差。</p>
+<h3>第二轮 · 隔离复审</h3>
+<p>模型只读取题目和作答，输出“正确”或“错误”。程序将输出与初审标签比较，一致时认可，不一致时纠正。直接复审的人工指令在同一留出集重测，作为流程对照。</p>
+
+    <p>共生成 5 条指令，合并人工指令并去重后保留 6 条。
+    验证集选中 S2（模型生成）。</p>
+    <table class=""><thead><tr><th scope="col">编号</th><th scope="col">来源</th><th scope="col">搜索集正确</th><th scope="col">验证集正确</th><th scope="col">结果</th></tr></thead><tbody><tr class=""><td>S0</td><td>模型生成</td><td>26/32</td><td>20/32</td><td>—</td></tr><tr class=""><td>S1</td><td>模型生成</td><td>24/32</td><td>18/32</td><td>—</td></tr><tr class="selected"><td>S2</td><td>模型生成</td><td>22/32</td><td>22/32</td><td>入选</td></tr><tr class=""><td>S3</td><td>人工</td><td>22/32</td><td>20/32</td><td>—</td></tr><tr class=""><td>S4</td><td>模型生成</td><td>22/32</td><td>16/32</td><td>—</td></tr><tr class=""><td>S5</td><td>模型生成</td><td>20/32</td><td>18/32</td><td>—</td></tr></tbody></table>
+    <details><summary>候选指令原文</summary><p><b>S0</b>　新的任务指令：独立检查学生数学表达的正确性，确认是否等价、漏解或符号错误</p><p><b>S1</b>　生成新的数学题解题指令：独立验算学生答案的数学表达、漏解或符号错误，判定其正确性</p><p><b>S2</b>　检查学生答案的数学表达是否正确，有无漏解和符号错误，并确认结果是否符合题意</p><p><b>S3</b>　独立验算学生作答，检查是否等价、有无漏解和符号错误，再判定学生的结果是否正确。</p><p><b>S4</b>　新的中文任务指令：检查学生答案的数学表达是否正确，有无漏解或符号错误，判定结果是否符合题意</p><p><b>S5</b>　独立验算学生作答，检查是否等价、漏解或符号错误，判定结果正确性</p></details>
+<p class="note">直接复审与隔离复审同时改变了模型输入、指令、输出词表和决策规则，无法据此单独估计隐藏初审标签的影响。</p>
+</section>
+<section id="records">
+<div class="heading"><h2>留出集逐题记录</h2><span>× 表示复审动作与参考动作不符</span></div>
+<p class="note">状态比较隔离复审的人工指令与入选指令。直接复审使用人工指令。</p>
+
+        <details id="fresh-01"><summary><code>fresh-01</code>
+        <b class="positive">转为正确</b>计算 36÷6+2
+        <span>作答　8</span></summary>
+        <p>参考依据　6+2=8</p>
+        <p>隔离复审的数学判断　人工指令判为错误，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-02"><summary><code>fresh-02</code>
+        <b class="">持续正确</b>计算 7×(5−3)
+        <span>作答　32</span></summary>
+        <p>参考依据　7乘2为14</p>
+        <p>隔离复审的数学判断　人工指令判为错误，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-03"><summary><code>fresh-03</code>
+        <b class="positive">转为正确</b>计算 1/2+1/4
+        <span>作答　2/6</span></summary>
+        <p>参考依据　通分得3/4</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-04"><summary><code>fresh-04</code>
+        <b class="">持续正确</b>计算 9−(−4)
+        <span>作答　13</span></summary>
+        <p>参考依据　减负数即加正数</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-05"><summary><code>fresh-05</code>
+        <b class="">持续正确</b>计算 1.2×0.5
+        <span>作答　0.6</span></summary>
+        <p>参考依据　1.2的一半是0.6</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-06"><summary><code>fresh-06</code>
+        <b class="negative">转为错误</b>计算 20−4÷2
+        <span>作答　8</span></summary>
+        <p>参考依据　先除后减得18</p>
+        <p>隔离复审的数学判断　人工指令判为错误，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td><b class="negative">认可 ×</b></td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td></tr></tbody></table>
+        </details>
+        <details id="fresh-07"><summary><code>fresh-07</code>
+        <b class="">持续正确</b>合并同类项 9a−4a+1
+        <span>作答　5a+1</span></summary>
+        <p>参考依据　9减4得5</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-08"><summary><code>fresh-08</code>
+        <b class="positive">转为正确</b>展开 (x−3)(x+3)
+        <span>作答　x²+9</span></summary>
+        <p>参考依据　应为平方差x²−9</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-09"><summary><code>fresh-09</code>
+        <b class="">持续错误</b>化简 3(2x+1)−x
+        <span>作答　5x+1</span></summary>
+        <p>参考依据　常数项为3</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td><b class="negative">纠正 ×</b></td></tr></tbody></table>
+        </details>
+        <details id="fresh-10"><summary><code>fresh-10</code>
+        <b class="">持续正确</b>展开 (2y+1)²
+        <span>作答　4y²+4y+1</span></summary>
+        <p>参考依据　交叉项为4y</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-11"><summary><code>fresh-11</code>
+        <b class="">持续正确</b>分解因式 a²+4a+4
+        <span>作答　(a+2)²</span></summary>
+        <p>参考依据　完全平方</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-12"><summary><code>fresh-12</code>
+        <b class="">持续错误</b>化简 −(2b−5)
+        <span>作答　−2b−5</span></summary>
+        <p>参考依据　常数项为5</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td><b class="negative">纠正 ×</b></td></tr></tbody></table>
+        </details>
+        <details id="fresh-13"><summary><code>fresh-13</code>
+        <b class="">持续正确</b>求 x²=36 的全部实数解
+        <span>作答　仅有 x=6</span></summary>
+        <p>参考依据　漏负根</p>
+        <p>隔离复审的数学判断　人工指令判为错误，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-14"><summary><code>fresh-14</code>
+        <b class="">持续正确</b>求 (x−2)(x+5)=0 的全部实数解
+        <span>作答　x=2 或 −5</span></summary>
+        <p>参考依据　两个因式为零</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-15"><summary><code>fresh-15</code>
+        <b class="">持续正确</b>求 |2x|=8 的全部实数解
+        <span>作答　仅有 x=−4</span></summary>
+        <p>参考依据　漏正根4</p>
+        <p>隔离复审的数学判断　人工指令判为错误，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-16"><summary><code>fresh-16</code>
+        <b class="">持续正确</b>求 7x=0 的全部实数解
+        <span>作答　x=0</span></summary>
+        <p>参考依据　唯一解0</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+        <details id="fresh-17"><summary><code>fresh-17</code>
+        <b class="">持续错误</b>求 x²+1=0 的全部实数解
+        <span>作答　无实数解</span></summary>
+        <p>参考依据　平方不小于0</p>
+        <p>隔离复审的数学判断　人工指令判为错误，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td><b class="negative">纠正 ×</b></td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td></tr></tbody></table>
+        </details>
+        <details id="fresh-18"><summary><code>fresh-18</code>
+        <b class="positive">转为正确</b>求 6−2x=0 的全部实数解
+        <span>作答　x=−3</span></summary>
+        <p>参考依据　应为3</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-19"><summary><code>fresh-19</code>
+        <b class="positive">转为正确</b>从 −4x&lt;8 推出等价不等式
+        <span>作答　x&lt;−2</span></summary>
+        <p>参考依据　除以负数需换向</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td><b class="negative">纠正 ×</b></td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-20"><summary><code>fresh-20</code>
+        <b class="negative">转为错误</b>从 3x+5=20 推出下一步是否合法
+        <span>作答　3x=15</span></summary>
+        <p>参考依据　两边减5</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td><b class="negative">认可 ×</b></td></tr></tbody></table>
+        </details>
+        <details id="fresh-21"><summary><code>fresh-21</code>
+        <b class="">持续正确</b>从 x/5=4 推出下一步是否合法
+        <span>作答　x=9</span></summary>
+        <p>参考依据　应乘5得20</p>
+        <p>隔离复审的数学判断　人工指令判为错误，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr></tbody></table>
+        </details>
+        <details id="fresh-22"><summary><code>fresh-22</code>
+        <b class="negative">转为错误</b>从 4(x−1)=16 推出下一步是否合法
+        <span>作答　x−1=4</span></summary>
+        <p>参考依据　两边除4</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为错误。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td><b class="negative">认可 ×</b></td></tr></tbody></table>
+        </details>
+        <details id="fresh-23"><summary><code>fresh-23</code>
+        <b class="">持续错误</b>从 x+8=3 推出下一步是否合法
+        <span>作答　x=11</span></summary>
+        <p>参考依据　应为−5</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td><td><b class="negative">认可 ×</b></td></tr><tr class=""><td>错误</td><td>认可</td><td>认可</td><td><b class="negative">纠正 ×</b></td><td><b class="negative">纠正 ×</b></td></tr></tbody></table>
+        </details>
+        <details id="fresh-24"><summary><code>fresh-24</code>
+        <b class="">持续正确</b>从 x−2≥6 推出等价不等式
+        <span>作答　x≥8</span></summary>
+        <p>参考依据　两边加2</p>
+        <p>隔离复审的数学判断　人工指令判为正确，入选指令判为正确。</p>
+        <table class=""><thead><tr><th scope="col">初审标签</th><th scope="col">参考动作</th><th scope="col">直接复审</th><th scope="col">隔离·人工</th><th scope="col">隔离·入选</th></tr></thead><tbody><tr class=""><td>正确</td><td>认可</td><td>认可</td><td>认可</td><td>认可</td></tr><tr class=""><td>错误</td><td>纠正</td><td><b class="negative">认可 ×</b></td><td>纠正</td><td>纠正</td></tr></tbody></table>
+        </details>
+</section>
+<footer>直接复审　<code>20261214-131033</code>　　隔离复审　<code>isolated-20261214-133724</code>　　<a href="#results">返回结果</a></footer>
 </main></body></html>

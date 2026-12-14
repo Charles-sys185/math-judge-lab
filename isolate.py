@@ -17,7 +17,7 @@ class IsolatedJudge(dspy.Module):
         super().__init__()
         self.check=dspy.Predict(CheckMath.with_instructions(instruction))
     def forward(self,problem,student,initial):
-        # initial 只在这里做确定性比较，绝不传入模型。
+        # 初审标签仅用于程序比对。
         label=self.check(problem=problem,student=student).validity
         assert label in ("正确","错误")
         return dspy.Prediction(decision='A' if label==initial else 'B', math_label=label)
@@ -68,7 +68,7 @@ def main():
     chosen=max(dev,key=lambda r:(r["summary"]["correct"],r["source"]=="人工",r["search_pct"]))
     save(root/'candidates.json',candidates);save(root/'dev.json',dev)
     save(root/'selected.json',{k:chosen[k] for k in ('id','source','instruction')})
-    print("已锁定最终测试方案",chosen['id'],flush=True)
+    print("验证集入选指令",chosen['id'],flush=True)
     testset=fresh()
     save(root/'fresh_questions.json',testset)
     examples=make_examples(testset)

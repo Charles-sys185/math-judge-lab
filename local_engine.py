@@ -1,4 +1,4 @@
-"""A tiny DSPy 3.5 engine for llama.cpp. No model endpoint, no token needed."""
+"""Local DSPy 3.5 inference through llama.cpp with constrained label decoding."""
 from pathlib import Path
 import os, random
 os.environ["DSPY_CACHEDIR"]=str(Path(__file__).resolve().parent/".dspy_cache")
@@ -17,7 +17,7 @@ MATH_PROPOSE = "你为中学数学老师优化批改指令。给出一句可执�
 class LocalEngine:
     def __init__(self, seed=1213):
         if not verify(TARGET):
-            raise RuntimeError("请先运行 download_model.py 取得并校验模型")
+            raise RuntimeError("模型缺失或校验失败。运行 download_model.py 下载并校验权重。")
         self.llm=Llama(model_path=str(TARGET),n_gpu_layers=0,n_ctx=2048,n_threads=4,n_threads_batch=4,verbose=False,seed=seed)
         self.grammar=LlamaGrammar.from_string('root ::= "A" | "B"', verbose=False)
         self.math_grammar=LlamaGrammar.from_string('root ::= "正确" | "错误"',verbose=False)
@@ -62,7 +62,7 @@ def call(lm, prompt, temp=0.0, size=1):
     return lm(req,cache=False).message.text
 
 class ChineseAdapter(dspy.ChatAdapter):
-    """Use short Chinese instructions for the tiny model and fix the output prefix."""
+    """Apply the Chinese instruction template with a fixed output prefix."""
     def __call__(self,lm,lm_kwargs,signature,demos,inputs):
         if 'proposed_instruction' in signature.output_fields:
             if 'basic_instruction' in inputs:

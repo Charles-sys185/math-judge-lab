@@ -1,7 +1,6 @@
 """Fetch only the public Qwen checkpoint. Verify the LFS digest before use."""
 from pathlib import Path
 import hashlib, sys, time
-import requests
 
 HERE = Path(__file__).resolve().parent
 TARGET = HERE / "models" / "Qwen3-0.6B-Q8_0.gguf"
@@ -16,10 +15,12 @@ def verify(path):
         return hashlib.file_digest(f,"sha256").hexdigest() == EXPECTED
 
 def download():
+    import requests
+
     TARGET.parent.mkdir(exist_ok=True)
     if TARGET.exists():
         if not verify(TARGET):
-            raise RuntimeError("已有同名文件但校验不符，请先核实。")
+            raise RuntimeError("已有模型文件未通过长度或 SHA-256 校验。")
         print("已校验模型文件")
         return
     tmp = TARGET.with_suffix(".gguf.part")
@@ -45,7 +46,7 @@ def download():
             print(type(exc).__name__, str(exc).split("?")[0][:75],flush=True)
             time.sleep(attempt+1)
     if not verify(tmp):
-        sys.exit("未下载完整模型，稍后运行此程序可续传。")
+        sys.exit("模型下载未完成。再次执行 download_model.py 可续传。")
     tmp.rename(TARGET)
     print("模型文件校验通过，SHA256 =",EXPECTED)
 

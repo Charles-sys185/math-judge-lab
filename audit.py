@@ -5,12 +5,14 @@ import math
 from pathlib import Path
 from collections import Counter, defaultdict
 
+from verify import load_run, parse_json
+
 ROOT = Path(__file__).resolve().parent
 RUN = ROOT / 'runs' / 'isolated-20261214-133724'
 
 
 def paired(left, right):
-    """Compare two predictions on identical labels and report independent STEM counts."""
+    """Compare two predictions on identical labels and report paired stem counts."""
     def index(rows):
         out = {}
         for r in rows:
@@ -43,7 +45,7 @@ def paired(left, right):
 
 
 def run(folder=RUN):
-    tests=json.loads((folder/'test.json').read_text('utf8'))
+    tests = load_run(folder, isolated=True)['test']
     return paired(tests['isolated']['records'],tests['selected']['records'])
 
 
@@ -52,8 +54,11 @@ if __name__=='__main__':
     parser.add_argument('--check',action='store_true')
     parser.add_argument('--json',type=Path,help="save a separate copy of the stem ledger")
     args=parser.parse_args()
-    result=run()
-    if args.check and result!=json.loads((ROOT/'docs/paired.json').read_text('utf8')):
+    try:
+        result = run()
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
+    if args.check and result!=parse_json((ROOT/'docs/paired.json').read_text('utf8')):
         raise SystemExit("ledger changed")
     if args.json:
         args.json.write_text(json.dumps(result, indent=2,ensure_ascii=False)+'\n',encoding='utf8',newline='\n')

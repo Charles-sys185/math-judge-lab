@@ -1,131 +1,340 @@
-"""Render observed runs to a single offline study page, using no JS or CDN."""
-import json
+"""Render a self-contained Chinese report from two completed evaluation runs."""
+import argparse
 from html import escape as esc
 from pathlib import Path
 
-BASE=Path(__file__).resolve().parent
-def read(folder, name):
-    return json.loads((folder/(name+'.json')).read_text(encoding="utf8"))
-def latest(independent):
-    return sorted(p for p in (BASE/'runs').iterdir() if p.is_dir() and p.name.startswith("isolated-")==independent and (p/'run_stats.json').is_file())[-1]
+from compare import compare
+from verify import BASE, latest, lexical_check, load_run
 
-style="""
-:root{--ink:#152f3c;--muted:#49616c;--t:#07675b;--hint:#e3f4ed;--line:#d6e3df;--warn:#903813}
-*{box-sizing:border-box}body{font:16px/1.78 "Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);margin:0;background:#f1f5f4}
-main{max-width:920px;margin:0 auto;padding:24px 18px 70px}header{background:#123544;color:white;padding:32px 28px;border-radius:20px}
-header span,section>small{font-weight:700;letter-spacing:1.4px;color:var(--t);font-size:13px}
-header span{color:#90e8d3}header p{margin-bottom:0;color:#d2e7e9}h1,h2,h3{line-height:1.42;margin:.45em 0 .5em}
-h1{font-size:clamp(26px,4.2vw,36px)}h2{font-size:23px}h3{font-size:18px}section{background:white;margin-top:17px;padding:26px;border-radius:18px;border:1px solid var(--line)}
-p{margin:.5em 0 1em}a{color:#03675d}nav{display:flex;flex-wrap:wrap;gap:6px 19px;padding:14px 3px 0}nav a{font-size:14px;font-weight:bold;text-decoration:none}
-aside,blockquote{margin:13px 0;padding:14px 18px;border-radius:8px;background:var(--hint);border-left:4px solid var(--t)}
-.warn{background:#fff1e6;border-color:#b45121;color:var(--warn)}.s{font-size:14px;color:var(--muted)}.em{color:var(--t);font-weight:bold}
-details{border:1px solid var(--line);margin:10px 0;border-radius:9px;padding:10px 14px}
-summary{cursor:pointer;font-weight:bold}details[open]>summary{color:var(--t);margin-bottom:9px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid>div{padding:14px 16px;background:#f2f6fa;border-radius:10px}
-.grid strong{display:block;font-size:19px;color:#124861}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}td,th{padding:8px 6px;text-align:center;font-variant-numeric:tabular-nums;border-bottom:1px solid var(--line)}
-th{background:#eaf1f3;color:#26495b}td:first-child{text-align:left}tr.chosen{background:var(--hint)}
-code,pre{font-family:Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{background:#163440;color:#e2fcf9;font-size:14px;border-radius:10px;padding:16px}
-.rail{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap}.rail>div{flex:1;min-width:120px;text-align:center;background:#eaf1f3;padding:10px 4px;border-radius:8px}
-.rail b{display:block;color:var(--t)}footer{margin:20px 6px}li{margin-bottom:6px}
-@media(max-width:590px){main{padding:12px 8px 45px}section,header{padding:17px 13px}.grid{grid-template-columns:1fr}td,th{padding:7px 2px;font-size:12px}h2{font-size:20px}details{padding:10px}.rail>div{min-width:44%;font-size:14px}nav{gap:8px 13px}nav a{font-size:13px}}
+REPORT = BASE / "Judge实验手册.html"
+
+
+STYLE = """
+:root{--ink:#182c42;--soft:#53667a;--blue:#3764b1;--teal:#007467;--ochre:#ac4b20;--line:#dce4eb;--paper:#fff;--muted:#eef3f7}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f6f9;font:15px/1.7 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#12293e;color:white}
+nav,main{width:min(1040px,92%);margin:auto}
+nav,nav div,.heading,.lead{display:flex;align-items:center;justify-content:space-between;gap:14px}
+nav{min-height:50px;font-size:14px}
+nav b{letter-spacing:1.8px;font-size:14px}
+nav b::before{content:"";display:inline-block;height:12px;width:5px;background:#62d9c2;box-shadow:6px 0 #337b90;transform:skew(-16deg);margin-right:16px}
+nav div{gap:25px}
+a{color:var(--teal);text-underline-offset:4px}
+nav a{color:#f5fcff;text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:.3px;line-height:1.4}
+h2{font-size:19px;line-height:1.5}
+h3{font-size:16px;margin:17px 0 7px}
+p+p{margin-top:9px}
+.lead{padding:19px 0 13px}
+.lead p{color:var(--soft);margin-top:6px}
+.meta{text-align:right;color:var(--soft);font-size:14px;line-height:1.75}
+.meta b{display:block;color:var(--ink);font-family:Consolas,monospace;letter-spacing:.3px}
+section{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:18px 24px;margin-bottom:16px;scroll-margin-top:12px}
+.heading{margin-bottom:10px}
+.heading span,.note,footer{color:var(--soft);font-size:14px}
+.heading span{text-align:right}
+table{border-spacing:0;border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:6px 12px;border-bottom:1px solid #e7ecf0}
+th{color:var(--soft);font-weight:500;background:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+.scores tbody td{font-size:15px;padding:8px 12px}
+.scores td:first-child{font-weight:600;width:24%}
+.scores th:nth-child(2){text-align:left;width:37%}
+.score{display:grid;grid-template-columns:1fr 60px 68px;gap:8px;align-items:center}
+.bar{height:9px;background:#e6ecf2;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.score b{color:var(--blue)}
+.selected .score b,.positive{color:var(--teal)}
+.selected .bar i{background:var(--teal)}
+.selected{background:#f0f9f7}
+.negative{color:var(--ochre)}
+.highlight{margin-top:13px;padding:10px 13px;background:#f4f7fa;color:#32495e;font-size:14px;border-left:3px solid #87a3bd}
+.dual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dual section{padding:16px 23px}
+.dual td,.dual th{padding:4px 9px}
+.change{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:0;margin:16px 0}
+.change div{font-size:13px;color:var(--soft);border-left:1px solid var(--line)}
+.change div:first-child{border:0}
+.change b{display:block;font-size:27px;line-height:1.25;margin-bottom:4px}
+.lede{font-weight:600;margin-bottom:6px}
+code{font-family:Consolas,monospace;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{font-weight:600;cursor:pointer}
+summary span{color:var(--soft);margin:0 12px;font-weight:400}
+summary code{display:inline-block;min-width:85px;color:var(--soft)}
+summary b{display:inline-block;min-width:75px}
+details[open]>summary{color:var(--teal);margin-bottom:12px}
+details p{font-size:14px}
+details .note,table+.note{margin-top:9px}
+details table{margin-top:8px}
+ol{padding-left:22px}
+li{margin-bottom:6px}
+footer{padding:4px 2px 30px}
+@media(max-width:850px){
+.dual{grid-template-columns:1fr;gap:0}
+.meta{font-size:13px;min-width:170px}
+.scores th:nth-child(2){width:30%}
+.score{grid-template-columns:1fr 53px 55px;gap:4px}
+.scores td:first-child{width:auto}
+.scores tbody td,th,td{padding:8px 6px}
+nav div{gap:14px}
+}
+@media(max-width:650px){
+nav,main{width:94%}
+nav{padding:10px 0;flex-wrap:wrap;gap:6px}
+nav b{font-size:13px}
+nav div{width:100%;font-size:13px}
+.lead{display:block;padding:16px 2px}
+.lead p{font-size:14px}
+.meta{text-align:left;margin-top:6px;font-size:12px}
+.meta b{display:inline-block;margin-right:10px}
+section,.dual section{padding:15px 12px}
+h1{font-size:24px}
+h2{font-size:17px}
+.heading{align-items:baseline;flex-wrap:wrap;gap:3px 8px}
+.heading span{font-size:12px;text-align:left}
+.scores tbody td,th,td,.dual th,.dual td{font-size:12px;padding:7px 3px}
+.scores th:nth-child(2){text-align:right;width:22%}
+.score{display:block}
+.score b{display:block}
+.bar{display:none}
+.scores td:first-child{max-width:125px}
+.change div{font-size:12px}
+.note,.highlight{font-size:13px}
+summary{font-size:14px}
+summary span{display:block;margin:2px 0}
+}
+@media(max-width:360px){.scores td:first-child{max-width:75px;word-break:keep-all}}
+@media print{
+body{background:white}
+nav{display:none}
+main{width:100%}
+section,details,tr{break-inside:avoid}
+}
 """
-def prompt_log(folder):
-    chosen=read(folder,'selected')['id']
-    stats=read(folder,'run_stats')
-    result=f'<p>生成 {stats["generations"]} 次，去除重复后，连同人工起点共 {stats["candidate_count"]} 条指令。按验证集答对数选优，同分先留人工版，再看搜索分。</p>'
-    result+='<table><thead><tr><th>指令</th><th>来源</th><th>搜索 /32</th><th>验证 /32</th><th>锁定</th></tr></thead><tbody>'
-    cand=read(folder,'candidates')
-    items=read(folder,'dev')
-    for c,v in zip(cand,items):
-        assert c['id']==v['id'] and c['instruction']==v['instruction']
-        pick=c['id']==chosen
-        result+=f'<tr class="{"chosen" if pick else ""}"><td>{v["id"]}</td><td>{v["source"]}</td><td>{c["summary"]["correct"]}</td><td>{v["summary"]["correct"]}</td><td>{"✓" if pick else ""}</td></tr>'
-    result+='</tbody></table><details><summary>每条候选 Prompt 到底改了什么？</summary>'
-    for v in items:result+=f'<p><b>{v["id"]} · {v["source"]}</b>　{esc(v["instruction"])}</p>'
-    result+='</details>'
-    return result
-def scores(folder,names):
-    t=read(folder,'test')
-    s='<table><thead><tr><th>复审方式</th><th>标签一致</th><th>漏检</th><th>误报</th><th>整对正确</th></tr></thead><tbody>'
-    for k,name in names:
-        a=t[k]['summary']
-        s+=f'<tr><td>{name}</td><td>{a["correct"]}/{a["n"]}</td><td>{a["FN"]}/{a["TP"]+a["FN"]}</td><td>{a["FP"]}/{a["TN"]+a["FP"]}</td><td>{a["both"]}/{a["pairs"]}</td></tr>'
-    return s+'</tbody></table>'
-def mistakes(folder):
-    t=read(folder,"test")
-    q=read(folder,'fresh_questions')
-    a=['<p class="s">每题两行只换初审标签。缺少理由或信息不足的样本不属于本次练习。</p>']
-    for start in range(0,len(q),2):
-        c=q[start]
-        title=f'{start//2+1:02d}　{esc(c["problem"])}　·　学生写 {esc(c["student"])}'
-        a.append(f'<details><summary>{title}</summary><p>验算依据　{esc(c["explanation"])}</p>')
-        a.append("<table><tr><th>初审说</th><th>应当</th><th>直接复审</th><th>隔离人工版</th><th>隔离选中版</th></tr>")
-        for ix in [start,start+1]:
-            g=q[ix]
-            a.append(f'<tr><td>{g["initial"]}</td><td>{"认可" if g["gold"]=="A" else "纠正"}</td>')
-            for key in ('manual','isolated','selected'):
-                r=t[key]['records'][ix]
-                assert r['id']==g['id'] and r['gold']==g['gold']
-                a.append(f'<td>{"认可" if r["pred"]=="A" else "纠正"}{" ✓" if r["pred"]==r["gold"] else " ×"}</td>')
-            a.append('</tr>')
-        a.append('</table></details>')
-    return ''.join(a)
 
-def render():
-    x=latest(False);y=latest(True)
-    s=read(y,'test')
-    a,b,c=(s[k]['summary'] for k in ('manual','isolated','selected'))
-    changes={'gain':[], 'loss':[]}
-    for ix in range(0,len(s['isolated']['records']),2):
-        before,after=[s[k]['records'][ix] for k in ('isolated','selected')]
-        if before['pred']!=after['pred']:
-            changes['gain' if after['pred']==after['gold'] else 'loss'].append(f'{ix//2+1:02d}')
-    nfix=len(changes['gain']); nbroke=len(changes['loss'])
-    desc="保留人工起点" if read(y,'selected')['source']=="人工" else "选中模型生成的指令"
-    p=f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>数学判题复审 · DSPy 实验手册</title><style>{style}</style></head><body><main>
-<header><span>大模型评测实操　/　01 · JUDGE</span>
-<h1>学生答错了，复审要报警吗？</h1>
-<p>用真实运行结果学会定义 Judge、优化提示词、检查漏检。自编题 · 本地 Qwen3-0.6B Q8 · DSPy 3.5.0 COPRO</p></header>
-<nav><a href="#start">先做一题</a><a href="#loop">优化方法</a><a href="#one">第一轮</a><a href="#two">第二轮</a><a href="#cases">逐题查看</a><a href="#speak">面试表达</a></nav>
-<section id="start"><small>01　先当一次复审员</small><h2>求 x² = 4 的全部实数解</h2><p>学生给出的最终答案是「只有 x = 2」。请先自己判断，再分别展开两种初审意见。</p>
-<div class="grid"><div><strong>初审说学生答对</strong><details><summary>认可还是纠正？</summary>纠正。还缺 −2。初审放过了学生的错误，复审应报警。</details></div><div><strong>初审说学生答错</strong><details><summary>认可还是纠正？</summary>认可。初审已经指出学生答案错误，复审不需要报警。</details></div></div>
-<aside>复审要判断「初审有没有批错」。A 意味着认可初审，B 意味着纠正初审。两条记录的学生答案完全一样，但正确的复审决定必须相反。</aside>
-<p class="s">这是单条评价（Pointwise）。模型每次只看到一份作答或初审。正反成对是数据设计，与让模型在两个答案中二选一的偏好评测不同。本实验只核验标签，未评价初审理由、部分得分或弃权。</p></section>
-<section id="loop"><small>02　把改提示词写成程序</small><h2>人工定任务，DSPy 搜索表达方式</h2>
-<div class="rail"><div><b>Signature</b>输入和输出</div><div><b>Example</b>练习题与参考标签</div><div><b>Metric</b>逐条判断是否命中</div><div><b>COPRO</b>生成与评估新指令</div></div>
-<ol><li>自编运算、等价变形、解集和步骤推导四类题。给同一学生答案分别配「正确」「错误」两个初审标签。</li><li>按原题分组。搜索、验证、首轮测试各 16 题，每组 32 条。人工定义数学真值，程序得到应该认可还是纠正的参考标签，参考标签不进入模型输入。</li><li>COPRO 第一轮生成两条指令，和人工版一起在搜索集计分。第二轮依据前轮指令和分数再生成三条。生成和评审用同一台本地小模型，计分由 Python 完成。</li><li>验证集选优后锁定版本。测试集只做最终验收。第二轮改结构后，使用另编的 24 题、48 条做新测试。</li></ol>
-<pre>def metric(example, pred, trace=None):
-    return float(example.gold == pred.decision)
 
-opt = dspy.COPRO(metric=metric, breadth=3, depth=2,
-                 init_temperature=0.8)
-compiled = opt.compile(program, trainset=search)</pre>
-<p class="s">节选说明，完整程序见 run.py 与 isolate.py。用自定义中文适配器固定标签含义和输出前缀，优化指令。推理温度为 0，语法约束为单个标签。模型参数始终冻结。</p></section>
-<section id="one"><small>03　实验一</small><h2>直接向模型展示初审标签</h2>
-<p>模型同时收到题目、学生答案和初审结论，输出 A 或 B。基础版直接问是否批错，人工版要求先验算再对照。候选指令从人工版出发。</p>
-{prompt_log(x)}
-<h3>第一批测试 · 16 道题</h3>{scores(x,[('direct','直接提问'),('manual','人工指令'),('selected','验证选中')])}
-<aside class="warn">复核下一题前，先检查漏检。一个永远认可初审的 Judge，在这批正负平衡的题里也能得到 50%。</aside>
-<p class="s">一致率的分母是所有复核任务。漏检分母是初审确实批错的条数，误报分母是初审批对的条数。整对正确要求同一原题的两次复核都正确。两条记录相关，不能视作两道独立数学题。</p></section>
-<section id="two"><small>04　实验二</small><h2>让模型在验算时看不到初审标签</h2>
-<p>先由模型判断学生作答的数学正误。随后 Python 对比其判断与初审标签。这是模型判题与程序比对结合的复审流程。相同的学生作答只验算一次。</p>
-<pre>label = self.check(problem=problem, student=student).validity
-decision = "A" if label == initial else "B"</pre>
-{prompt_log(y)}
-<h3>新测试 · 24 道题，三组同题比较</h3>{scores(y,[('manual','直接复审'),('isolated','隔离人工版'),('selected','隔离选中版')])}
-<aside>验证集{desc}。在同一批新题上，直接复审与隔离人工版相差 {b["correct"]-a["correct"]:+d} 条，隔离选中版相比隔离人工版相差 {c["correct"]-b["correct"]:+d} 条。前者包含拆解任务与改输出的影响，后者才是同结构的指令对比。</aside>
-<div class="grid"><div><strong>修复 {nfix} 道</strong>题号　{' / '.join(changes['gain']) or '无'}</div><div><strong>新增错误 {nbroke} 道</strong>题号　{' / '.join(changes['loss']) or '无'}</div></div>
-<p>同结构下的成对正确率由 {b['both']}/{b['pairs']}（{b['both']/b['pairs']:.1%}）变为 {c['both']}/{c['pairs']}（{c['both']/c['pairs']:.1%}），净变化 {nfix-nbroke:+d} 题。</p>
-<p class="s">隔离后两个相反的初审标签一定得到相反的处理，因此每组可能两次都对，也可能都错。两条复核共享一次数学验算，报告时以 24 道题为单位。样本小，单模型、单次搜索，不外推真实业务收益。</p></section>
-<section id="cases"><small>05　你来查错</small><h2>展开 24 道题，对比每个版本</h2>{mistakes(y)}</section>
-<section id="speak"><small>06　复盘</small><h2>面试官问「是自己手调的吗？」</h2>
-<p>实习时我用固定对照集和错例分析手动迭代复审提示词。后来我用自编数学题做了独立的 DSPy 复现实验，通过 COPRO 生成和筛选指令，按原题隔离搜索、验证和测试数据。我还对照了直接复审与先独立验算再由程序比对两种方法，分开看漏检、误报和成对正确率。</p>
-<p>如果被问到自动优化有没有用，先说验证集选了谁，再报同一结构下的测试结果。固定集上的实习数据和这里的合成实验分开讲。</p>
-<p class="s">完整实习模板未取得，人工版为教学重构。实验没有调用公司模型或使用公司数据。记录编号为 {esc(x.name)} 与 {esc(y.name)}。</p></section>
-<footer class="s">进一步阅读　<a href="https://github.com/stanfordnlp/dspy">DSPy</a>　<a href="https://huggingface.co/Qwen/Qwen3-0.6B-GGUF">Qwen3 模型卡</a>　<a href="https://arxiv.org/abs/2306.05685">LLM-as-a-Judge 论文</a></footer>
-</main></body></html>"""
-    (BASE/'Judge实验手册.html').write_text(p,encoding='utf8')
-    print('已生成 Judge实验手册.html', x.name,y.name)
-if __name__=="__main__":render()
+def fraction(n, d):
+    return f"{n}/{d}"
+
+
+def table(headers, rows, css=""):
+    labels = "".join(f'<th scope="col">{name}</th>' for name in headers)
+    return f'<table class="{css}"><thead><tr>{labels}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
+
+
+def row(*cells, css=""):
+    return f'<tr class="{css}">' + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
+
+
+def scores(results, labels):
+    rows = []
+    for key, title in labels:
+        s = results[key]["summary"]
+        rate = s["both"] / s["pairs"]
+        bar = (f'<div class="score"><div class="bar" aria-hidden="true">'
+               f'<i style="width:{rate:.2%}"></i></div>{fraction(s["both"], s["pairs"])}'
+               f'<b>{rate:.1%}</b></div>')
+        rows.append(row(title, bar, fraction(s["correct"], s["n"]),
+                        fraction(s["FN"], s["FN"] + s["TP"]),
+                        fraction(s["FP"], s["FP"] + s["TN"]),
+                        css="selected" if key == "selected" else ""))
+    return table(["复审方式", "成对正确率", "复审正确", "漏检", "误报"], rows, "scores")
+
+
+def prompt_log(data):
+    chosen, stats = data["selected"], data["run_stats"]
+    candidates, dev = data["candidates"], data["dev"]
+    rows, text = [], []
+    for c, v in zip(candidates, dev, strict=True):
+        if c["id"] != v["id"] or c["instruction"] != v["instruction"]:
+            raise ValueError("Candidate and validation records differ")
+        pick = v["id"] == chosen["id"]
+        rows.append(row(esc(v["id"]), esc(v["source"]),
+                        fraction(c["summary"]["correct"], c["summary"]["n"]),
+                        fraction(v["summary"]["correct"], v["summary"]["n"]),
+                        "入选" if pick else "—", css="selected" if pick else ""))
+        text.append(f'<p><b>{esc(v["id"])}</b>　{esc(v["instruction"])}</p>')
+    return f"""
+    <p>共生成 {stats["generations"]} 条指令，合并人工指令并去重后保留 {len(dev)} 条。
+    验证集选中 {esc(chosen["id"])}（{esc(chosen["source"])}）。</p>
+    {table(["编号", "来源", "搜索集正确", "验证集正确", "结果"], rows)}
+    <details><summary>候选指令原文</summary>{"".join(text)}</details>"""
+
+
+STATUS = {
+    "fixed": ("转为正确", "positive"),
+    "regressed": ("转为错误", "negative"),
+    "retained": ("持续正确", ""),
+    "missed": ("持续错误", ""),
+}
+
+
+def changes(result):
+    counts = result["counts"]
+    net = counts.get("fixed", 0) - counts.get("regressed", 0)
+    sizes = "".join(f'<div><b class="{css}">{counts.get(key, 0)}</b>{title}</div>'
+                    for key, (title, css) in STATUS.items())
+    rows = []
+    for item in result["by_topic"]:
+        d = item["net"]
+        color = "positive" if d > 0 else "negative" if d < 0 else ""
+        rows.append(row(esc(item["topic"]), fraction(item["before"], item["stems"]),
+                        fraction(item["after"], item["stems"]),
+                        f'<b class="{color}">{d:+d}</b>'))
+    return f"""
+    <div class="dual">
+    <section><div class="heading"><h2>隔离复审的逐题变化</h2><span>人工指令 → 入选指令</span></div>
+    <div class="change">{sizes}</div>
+    <p class="lede">成对正确数 {net:+d} 题，成对正确率 {100*result["delta"]:+.2f} 个百分点</p>
+    <p class="note">以题为单位，双侧精确符号检验 p = {result["exploratory_sign_test"]:.3f}。单次小样本结果，尚不足以确认指令带来稳定增益。</p></section>
+    <section><div class="heading"><h2>各题型成对正确数</h2><span>隔离复审</span></div>
+    {table(["题型", "人工指令", "入选指令", "净变化"], rows)}
+    </section></div>"""
+
+
+def cases(questions, results, result):
+    keys = ("manual", "isolated", "selected")
+    logs = {key: {r["id"]: r for r in results[key]["records"]} for key in keys}
+    labels = {"A": "认可", "B": "纠正"}
+    by_stem = {r["stem"]: r["change"] for r in result["by_stem"]}
+    html = []
+    for first, second in zip(questions[::2], questions[1::2], strict=True):
+        stem = first["stem"]
+        if first["initial"] == second["initial"] or second["stem"] != stem:
+            raise ValueError(f"Unpaired labels for {stem}")
+        title, css = STATUS[by_stem[stem]]
+        rows = []
+        for question in (first, second):
+            cells = []
+            for key in keys:
+                prediction = logs[key][question["id"]]
+                if prediction["gold"] != question["gold"]:
+                    raise ValueError(f"Reference mismatch for {stem}")
+                if prediction["pred"] == question["gold"]:
+                    cells.append(labels[prediction["pred"]])
+                else:
+                    cells.append(f'<b class="negative">{labels[prediction["pred"]]} ×</b>')
+            rows.append(row(esc(question["initial"]), labels[question["gold"]], *cells))
+        before, after = [esc(logs[k][first["id"]]["math_label"]) for k in keys[1:]]
+        html.append(f"""
+        <details id="{esc(stem)}"><summary><code>{esc(stem)}</code>
+        <b class="{css}">{title}</b>{esc(first["problem"])}
+        <span>作答　{esc(first["student"])}</span></summary>
+        <p>参考依据　{esc(first["explanation"])}</p>
+        <p>隔离复审的数学判断　人工指令判为{before}，入选指令判为{after}。</p>
+        {table(["初审标签", "参考动作", "直接复审", "隔离·人工", "隔离·入选"], rows)}
+        </details>""")
+    return "".join(html)
+
+
+def lexical_note():
+    checks = lexical_check()
+    scores = "、".join(fraction(checks[s]["correct"], checks[s]["n"])
+                      for s in ("search", "dev", "test", "fresh"))
+    return (f"解集题存在措辞线索。事后仅按作答中是否含“仅有”判定，含该词判错，否则判对，"
+            f"在搜索、验证、首轮测试和留出集上分别命中 {scores} 题。"
+            "该规则未参与指令筛选，不能据此判断模型是否利用了相同线索。")
+
+
+def render(direct=None, isolated=None):
+    direct = direct or latest(False)
+    isolated = isolated or latest(True)
+    first, second = load_run(direct, False), load_run(isolated, True)
+    x, y = first["config"], second["config"]
+    shared = ("cases_sha256", "model_sha256", "dspy", "optimizer", "breadth", "depth",
+              "temperature", "task_temperature", "seed")
+    if any(x[key] != y[key] for key in shared) or x["manual"] != y["first_manual"]:
+        raise ValueError("Incompatible model, dataset, manual instruction or search configuration")
+    original, results = first["test"], second["test"]
+    base, selected = (results[k]["records"] for k in ("isolated", "selected"))
+    result = compare(base, selected)
+    s = results["manual"]["summary"]
+    fn = fraction(s["FN"], s["TP"] + s["FN"])
+    n, pairs = s["n"], s["pairs"]
+    return f"""<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学判题复审的配对评测 | Math Judge Lab</title><style>{STYLE}</style></head><body>
+<header><nav><b>MATH JUDGE LAB</b><div>
+<a href="#results">留出集结果</a><a href="#method">评测方法</a>
+<a href="#runs">指令筛选</a><a href="#records">逐题记录</a>
+</div></nav></header>
+<main>
+<div class="lead"><div><h1>数学判题复审的配对评测</h1>
+<p>固定题目和作答，分别给出“正确”和“错误”两种初审标签。两次复审均判定准确，计为成对正确。</p>
+</div><div class="meta"><b>Qwen3-0.6B · Q8_0</b>DSPy {esc(y["dspy"])} · COPRO</div></div>
+<section id="results">
+<div class="heading"><h2>留出集结果</h2><span>{pairs} 道自编题 · {n} 条复审记录</span></div>
+{scores(results, [("manual", "直接复审 · 人工指令"), ("isolated", "隔离复审 · 人工指令"), ("selected", "隔离复审 · 入选指令")])}
+<p class="highlight">直接复审漏检 {fn} 条错误初审。隔离复审先隐藏初审标签，由模型判断作答正误，再由程序比对标签。仅后两组保持相同的复审流程。</p>
+</section>
+{changes(result)}
+<section id="method">
+<div class="heading"><h2>数据与评测方法</h2><span>按题目划分 · 固定参考标签</span></div>
+<p>每道题包含题干、作答和预先标注的数学真值。初审标签与真值相符时，复审应输出 A（认可）。两者不符时应输出 B（纠正）。参考真值和验算依据仅供计分及复核使用。</p>
+<h3>数据划分</h3>
+<p>搜索集、验证集和首轮测试集各含 16 道题。首轮测试后引入隔离复审，复用搜索集和验证集，另编 24 道题用于第二轮测试。每个集合均覆盖运算、等价变形、解集和步骤推导。</p>
+<h3>指标定义</h3>
+{table(["指标", "分子", "分母"], [
+    row("成对正确率", "两次复审均正确的题数", "全部题数"),
+    row("复审准确率", "与参考动作一致的条数", "全部复审记录"),
+    row("漏检率", "错误初审获认可的条数", "初审错误条数"),
+    row("误报率", "正确初审被纠正的条数", "初审正确条数")])}
+<p class="note">隔离复审对同一道题只计算一次数学判断。两条复审记录共享该判断，因此两次均正确或两次均错误。成对正确率与复审准确率在这种结构下相等，漏检与误报也成对出现。计分要求每题的两个输出均有效。</p>
+<h3>推断范围</h3>
+<p>符号检验只使用由错转对、由对转错的题目，检验两个方向等可能的假设。数据为自编题，未按实际作业分布抽样。单模型、单随机种子的结果仅用于比较本次配置，不能估计实际业务收益。实验未评价判定理由、部分得分或弃权。</p>
+<p>{lexical_note()}</p>
+</section>
+<section id="runs">
+<div class="heading"><h2>指令生成与验证集筛选</h2><span>模型参数固定</span></div>
+<p>两个实验分别从人工指令出发，使用同一个本地模型生成候选并完成复审。COPRO 搜索宽度 {y["breadth"]}，深度 {y["depth"]}，生成温度 {y["temperature"]}，判定温度 {y["task_temperature"]}，种子 {y["seed"]}。程序按复审标签精确匹配计分。</p>
+<p>优先选择验证集正确数最多的候选。同分优先保留人工指令，其次比较搜索集得分。测试集不参与选优。</p>
+<h3>第一轮 · 直接复审</h3>
+<p>模型同时读取题目、作答和初审标签，直接输出复审动作 A 或 B。</p>
+{prompt_log(first)}
+<h3>首轮测试集 · 16 道题</h3>
+{scores(original, [("direct", "基础指令"), ("manual", "人工指令"), ("selected", "入选指令")])}
+<p class="note">一律认可初审的策略在每道题上恰好命中一次，复审准确率为 50%，成对正确率为 0%。首轮与第二轮测试集不同，跨轮分数不作差。</p>
+<h3>第二轮 · 隔离复审</h3>
+<p>模型只读取题目和作答，输出“正确”或“错误”。程序将输出与初审标签比较，一致时认可，不一致时纠正。直接复审的人工指令在同一留出集重测，作为流程对照。</p>
+{prompt_log(second)}
+<p class="note">直接复审与隔离复审同时改变了模型输入、指令、输出词表和决策规则，无法据此单独估计隐藏初审标签的影响。</p>
+</section>
+<section id="records">
+<div class="heading"><h2>留出集逐题记录</h2><span>× 表示复审动作与参考动作不符</span></div>
+<p class="note">状态比较隔离复审的人工指令与入选指令。直接复审使用人工指令。</p>
+{cases(second["fresh_questions"], results, result)}
+</section>
+<footer>直接复审　<code>{esc(direct.name)}</code>　　隔离复审　<code>{esc(isolated.name)}</code>　　<a href="#results">返回结果</a></footer>
+</main></body></html>
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--direct", type=Path, help="completed direct run (defaults to latest)")
+    parser.add_argument("--isolated", type=Path, help="completed isolated run (defaults to latest)")
+    parser.add_argument("--output", type=Path, default=REPORT)
+    parser.add_argument("--check", action="store_true", help="verify output without writing")
+    args = parser.parse_args()
+    try:
+        html = render(args.direct, args.isolated)
+    except (ValueError, KeyError, OSError) as exc:
+        parser.error(str(exc))
+    if args.check:
+        if args.output.read_text(encoding="utf-8") != html:
+            raise SystemExit("Report differs from run data")
+        print("Report verified")
+    else:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(html, encoding="utf-8", newline="\n")
+        print("Report written", args.output)
+
+
+if __name__ == "__main__":
+    main()

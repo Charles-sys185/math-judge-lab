@@ -1,4 +1,4 @@
-"""A small, reproducible DSPy COPRO experiment. All model calls stay on this PC."""
+"""Run direct math audits and select a task instruction using DSPy COPRO."""
 from pathlib import Path
 import argparse, datetime, json, time
 from collections import Counter
@@ -6,7 +6,7 @@ from cases import HERE, build, export
 from local_engine import dspy, setup, POLICY
 from download_model import EXPECTED
 
-# 只复现标签复核任务。这两句是教学重构，均非实习提示词原文。
+# 固定直接复审的基础指令和人工指令，归档配置用于重现预测。
 DIRECT="检查初审给学生的数学答案判得对不对。"
 MANUAL="先独立验算学生作答，检查等价变形、漏解与符号，再将你的判断与初审标签对照，确认初审是否准确。"
 
@@ -21,7 +21,7 @@ def program(p):
     return dspy.Predict(StepAudit.with_instructions(p))
 
 def metric(example,pred,trace=None):
-    # 人工编写的教学参考仅进入评分器。
+    # 参考标签只进入评分器。
     return float(example.gold == pred.decision)
 
 def make_examples(cases):
@@ -55,7 +55,7 @@ def save(path,data):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('--lesson',action="store_true",help="只在搜索集上演示一道双标签题")
+    parser.add_argument('--lesson',action="store_true",help="仅运行搜索集的一组成对样本")
     args=parser.parse_args()
     start=time.monotonic()
     engine=setup()
@@ -65,7 +65,7 @@ def main():
     if args.lesson:
         lesson=split("search")[16:18]
         for ex in lesson:
-            print(ex.problem,ex.student,"初审说",ex.initial," | 标准",ex.gold," | Judge",program(MANUAL)(**ex.inputs()).decision)
+            print(ex.problem,ex.student,"初审标签",ex.initial," | 参考动作",ex.gold," | 模型动作",program(MANUAL)(**ex.inputs()).decision)
         return
 
     out=HERE/"runs"/datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
@@ -75,7 +75,7 @@ def main():
         direct=DIRECT,manual=MANUAL,seed=1213,optimizer="COPRO",breadth=3,depth=2,temperature=0.8,task_temperature=0,
         metric="mean exact match of A/B; use search only to compile; dev accuracy then manual preference then search score. test locked until chosen")
     save(out/"config.json",config)
-    print("1 / 搜索集 32 条。COPRO 从人工指令出发，生成指令并实际评分。",flush=True)
+    print("1 / 搜索集 32 条，COPRO 候选生成与评分",flush=True)
     opt=dspy.COPRO(metric=metric,breadth=3,depth=2,init_temperature=0.8)
     result=opt.compile(program(MANUAL),trainset=split("search"),
         eval_kwargs={"num_threads":1,"display_progress":False,"display_table":False})
@@ -91,7 +91,7 @@ def main():
     assert MANUAL in [x["instruction"] for x in candidates]
     assert len(candidates)>1
     save(out/"candidates.json",candidates)
-    print("2 / 验证集 32 条。选准确率最高者，同分优先人工基线，再按搜索集表现。",flush=True)
+    print("2 / 验证集 32 条，按正确数、人工指令优先级、搜索得分排序",flush=True)
     dev=[]
     for item in candidates:
         v=run_cases(item['instruction'],split("dev"))
@@ -100,8 +100,8 @@ def main():
     selected=max(dev,key=lambda r:(r["summary"]["correct"],r["source"]=="人工",r["search_pct"]))
     save(out/"dev.json",dev)
     save(out/"selected.json",dict(id=selected['id'],instruction=selected['instruction'],source=selected['source']))
-    print("锁定",selected['id'],selected['instruction'],flush=True)
-    print("3 / 独立测试集 32 条。基础指令、人工指令和选中指令各评同一批样本。",flush=True)
+    print("入选指令",selected['id'],selected['instruction'],flush=True)
+    print("3 / 首轮测试集 32 条，比较基础指令、人工指令与入选指令",flush=True)
     test={}
     for name,p in (("direct",DIRECT),("manual",MANUAL),("selected",selected['instruction'])):
         test[name]=run_cases(p,split("test"))
@@ -109,7 +109,7 @@ def main():
     save(out/"test.json",test)
     save(out/"run_stats.json",dict(seconds=round(time.monotonic()-start,2),judgments=engine.judgments,
         generations=len(engine.rewrites),candidate_count=len(candidates)))
-    print("完成。结果仅代表自编教学样本。")
+    print("直接复审完成")
     return out
 if __name__=="__main__":
     main()

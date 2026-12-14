@@ -1,0 +1,4 @@
+{"stem":"demo-01","topic":"运算","truth":false,"before":{"正确":"A","错误":"B"},"after":{"正确":"B","错误":"A"}}
+{"stem":"demo-02","topic":"运算","truth":true,"before":{"正确":"A","错误":"B"},"after":{"正确":"A","错误":"B"}}
+{"stem":"demo-03","topic":"解集","truth":false,"before":{"正确":"B","错误":"A"},"after":{"正确":"A","错误":"A"}}
+{"stem":"demo-04","topic":"解集","truth":true,"before":{"正确":"A","错误":"A"},"after":{"正确":"B","错误":"A"}}

@@ -15,4 +15,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
       - run: python verify.py
+      - run: python verify.py --lexical
+      - run: python compare.py --run runs/isolated-20261214-133724
       - run: python audit.py --check
+      - run: python report.py --check
+      - run: python compare.py --input examples/pairs.jsonl
