@@ -1,11 +1,92 @@
-"""Compare two audit systems on paired JSONL records or a saved isolated run."""
+"""Compare paired audits from separate exports, joined JSONL or an isolated run."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 from pathlib import Path
 
 from audit import paired
 from verify import load_run, parse_json
+
+LABELS = ("正确", "错误")
+FAILURES = ("timeout", "abstained", "invalid")
+
+
+def read_jsonl(path):
+    with path.open(encoding="utf-8-sig") as file:
+        for num, line in enumerate(file, 1):
+            try:
+                yield parse_json(line)
+            except ValueError as exc:
+                raise ValueError(f"{path} line {num}: {exc}") from exc
+
+
+def read_manifest(path):
+    """The manifest defines the evaluation population independently of inference."""
+    refs = {}
+    for num, row in enumerate(read_jsonl(path), 1):
+        if (not isinstance(row, dict) or set(row) != {"stem", "topic", "truth"}
+                or not all(isinstance(row[k], str) and row[k].strip() for k in ("stem", "topic"))
+                or type(row["truth"]) is not bool):
+            raise ValueError(f"{path} line {num}: expected stem, topic and Boolean truth")
+        if row["stem"] in refs:
+            raise ValueError(f"{path} line {num}: duplicate stem {row['stem']}")
+        refs[row["stem"]] = row
+    if not refs:
+        raise ValueError("empty manifest")
+    return refs
+
+
+def read_predictions(path, refs):
+    """A failed call is a recorded status, never an A or B decision."""
+    decisions = {}
+    for num, row in enumerate(read_jsonl(path), 1):
+        if (not isinstance(row, dict) or set(row) != {"stem", "initial", "pred"}
+                or not isinstance(row["stem"], str) or row["stem"] not in refs
+                or row["initial"] not in LABELS
+                or row["pred"] not in ("A", "B", *FAILURES)):
+            raise ValueError(f"{path} line {num}: expected a known stem, initial and valid pred")
+        key = row["stem"], row["initial"]
+        if key in decisions:
+            raise ValueError(f"{path} line {num}: duplicate prediction {key}")
+        decisions[key] = row["pred"]
+    return decisions
+
+
+def compare_exports(manifest, before, after, *, allow_partial=False):
+    """Only complete pairs across both systems enter the comparison."""
+    refs = read_manifest(manifest)
+    systems = {key: read_predictions(path, refs)
+               for key, path in (("before", before), ("after", after))}
+    failures = {name: Counter() for name in systems}
+    complete = Counter()
+    rows, excluded = [], []
+    for stem, ref in refs.items():
+        row = ref.copy()
+        issues = []
+        for name, preds in systems.items():
+            outputs = {label: preds.get((stem, label), "missing") for label in LABELS}
+            row[name] = outputs
+            invalid = [(label, status) for label, status in outputs.items()
+                       if status not in ("A", "B")]
+            complete[name] += int(not invalid)
+            for label, status in invalid:
+                failures[name][status] += 1
+                issues.append(dict(system=name, initial=label, reason=status))
+        if issues:
+            excluded.append(dict(stem=stem, topic=ref["topic"], issues=issues))
+        else:
+            rows.append(row)
+    if not rows:
+        raise ValueError(f"no fully paired stems out of {len(refs)}")
+    if excluded and not allow_partial:
+        raise ValueError(f"{len(excluded)}/{len(refs)} stems incomplete, first: {excluded[0]}. "
+                         "Use --allow-partial to score only the common complete subset.")
+    coverage = dict(submitted_stems=len(refs), paired_stems=len(rows),
+                    paired_fraction=len(rows) / len(refs))
+    for name in systems:
+        coverage[name] = dict(complete_stems=complete[name],
+                              failed_tasks=dict(failures[name]))
+    return dict(coverage=coverage, excluded=excluded, **compare(*unpack(rows)))
 
 
 def unpack(rows):
@@ -47,6 +128,19 @@ def task_counts(records):
 
 def compare(before, after):
     result = paired(before, after)
+    # A pair can fail both times even as one specific action regresses.
+    # Retain action-level differences for error triage, including recovered errors.
+    candidates = {r["id"]: r["pred"] for r in after}
+    review = []
+    for r in sorted(before, key=lambda row: row["id"]):
+        a, b, gold = r["pred"], candidates[r["id"]], r["gold"]
+        if a == b == gold:
+            continue
+        review.append(dict(
+            id=r["id"], stem=r["stem"], topic=r["topic"], gold=gold,
+            before=a, after=b, error="FN" if gold == "B" else "FP",
+            change="fixed" if b == gold else ("regressed" if a == gold else "persistent"),
+        ))
     groups = defaultdict(list)
     for item in result["by_stem"]:
         groups[item["topic"]].append(item)
@@ -59,19 +153,13 @@ def compare(before, after):
         "before": task_counts(before),
         "after": task_counts(after),
         "by_topic": slices,
+        "review": review,
         **result,
     }
 
 
 def read_input(path):
-    def rows():
-        with path.open(encoding="utf-8-sig") as file:
-            for num, line in enumerate(file, 1):
-                try:
-                    yield parse_json(line)
-                except ValueError as exc:
-                    raise ValueError(f"line {num}: {exc}") from exc
-    return compare(*unpack(rows()))
+    return compare(*unpack(read_jsonl(path)))
 
 
 def main():
@@ -79,10 +167,22 @@ def main():
     src = parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--input", type=Path, help="UTF-8 JSONL with one row per stem")
     src.add_argument("--run", type=Path, help="complete isolated run directory with references and logs")
+    src.add_argument("--manifest", type=Path, help="independent JSONL of expected items and truth")
+    parser.add_argument("--before", type=Path, help="baseline predictions for --manifest")
+    parser.add_argument("--after", type=Path, help="candidate predictions for --manifest")
+    parser.add_argument("--allow-partial", action="store_true",
+                        help="explicitly restrict --manifest scoring to common complete pairs")
     parser.add_argument("--json", type=Path, help="write the full result to a new file")
     args = parser.parse_args()
+    if args.manifest and not (args.before and args.after):
+        parser.error("--manifest requires both --before and --after")
+    if not args.manifest and (args.before or args.after or args.allow_partial):
+        parser.error("--before, --after and --allow-partial require --manifest")
     try:
-        if args.run:
+        if args.manifest:
+            result = compare_exports(args.manifest, args.before, args.after,
+                                     allow_partial=args.allow_partial)
+        elif args.run:
             test = load_run(args.run, isolated=True)["test"]
             result = compare(test["isolated"]["records"], test["selected"]["records"])
         else:
@@ -94,7 +194,7 @@ def main():
                 out.write("\n")
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.error(str(exc))
-    print(json.dumps({k: v for k, v in result.items() if k != "by_stem"},
+    print(json.dumps({k: v for k, v in result.items() if k not in ("by_stem", "review", "excluded")},
                      indent=2, ensure_ascii=False))
 
 

@@ -1,0 +1,10 @@
+{"stem":"demo-01","initial":"正确","pred":"A"}
+{"stem":"demo-01","initial":"错误","pred":"B"}
+{"stem":"demo-02","initial":"正确","pred":"A"}
+{"stem":"demo-02","initial":"错误","pred":"B"}
+{"stem":"demo-03","initial":"正确","pred":"B"}
+{"stem":"demo-03","initial":"错误","pred":"A"}
+{"stem":"demo-04","initial":"正确","pred":"A"}
+{"stem":"demo-04","initial":"错误","pred":"A"}
+{"stem":"demo-05","initial":"正确","pred":"B"}
+{"stem":"demo-05","initial":"错误","pred":"A"}

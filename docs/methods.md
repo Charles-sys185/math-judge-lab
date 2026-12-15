@@ -60,7 +60,7 @@ COPRO 的搜索宽度为 3，深度为 2。首轮生成两条指令，与人工�
 | 留出 | 5/6 |
 | 合计 | 16/18 |
 
-运行 `python verify.py --lexical` 可重算各组计数。留出集上该规则与 S2 都通过了 5/6 道解集题。该观察说明自编题中存在足以产生高分的措辞线索，无法据此确认模型采用了该策略。后续可加入“仅有一个解”确实为真、遗漏解却未使用限定词的样本，并对同一数学内容构造不同表述，在新题上验证。
+运行 `python verify.py --lexical` 可重算各组计数。留出集上该规则与 S2 都通过了 5/6 道解集题。该观察说明自编题中存在足以产生高分的措辞线索，无法据此确认模型采用了该策略。[后续措辞对照](wording.md)另用 12 道双根方程交叉改变答案完整性和措辞，在 24 对等义作答中观察到 S3 翻转 4 对、S2 翻转 10 对。
 
 ## 解释边界
 
@@ -78,6 +78,6 @@ COPRO uses breadth 3, depth 2 and five proposals per run. Proposal temperature i
 
 Task accuracy counts correct actions over all records. The miss rate conditions on incorrect grades and the false alarm rate on correct grades. Pair accuracy requires two correct decisions for the same item. Isolated audits share a single judgment, forcing the two tasks to succeed or fail together. Their task and pair accuracy are equal, as are their miss and false alarm rates.
 
-A post-hoc check marked solution-set responses containing `仅有` (“only”) as mathematically incorrect and all others as correct. Scoring each item once yielded 4/4 search, 3/4 validation, 4/4 initial test and 5/6 final test, 16/18 overall. Run `python verify.py --lexical` to reproduce these counts. The rule was devised after seeing the items. Its final count matches S2 on this subset, but this cannot establish how the model made its decisions. Further evaluation should balance the cue across correct and incorrect responses and include meaning-preserving paraphrases.
+A post-hoc check marked solution-set responses containing `仅有` (“only”) as mathematically incorrect and all others as correct. Scoring each item once yielded 4/4 search, 3/4 validation, 4/4 initial test and 5/6 final test, 16/18 overall. Run `python verify.py --lexical` to reproduce these counts. The rule was devised after seeing the items. Its final count matches S2 on this subset, but this cannot establish how the model made its decisions. A [separate wording study](wording.md#english-summary) crossed answer completeness with two phrasings on 12 new problems.
 
 The [paired analysis](paired.json) counts 5 improvements, 3 regressions, 12 retained passes and 4 persistent failures. Pair accuracy changed by (5 − 3) / 24. Conditional on the eight changed items, the two-sided exact sign test under equal direction probabilities gives `p=0.7265625`. This exploratory comparison uses a single seed and authored examples. Real grade prevalence, independent reference quality and deployment performance remain unmeasured.

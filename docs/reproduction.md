@@ -10,6 +10,7 @@
 python verify.py
 python verify.py --lexical
 python audit.py --check
+python wording.py --check
 python report.py --check
 python -m unittest discover -s tests -v
 ```
@@ -21,6 +22,7 @@ python -m unittest discover -s tests -v
 | `verify.py` | 分别检查最新完成的直接、隔离运行。核对样本摘要、标签、记录归属、混淆矩阵和入选结果。原始快照应显示 P3 命中 16 条、S2 命中 34 条 |
 | `verify.py --lexical` | 对解集题执行事后关键词检查，分别命中 4/4、3/4、4/4、5/6 |
 | `audit.py --check` | 固定读取 `isolated-20261214-133724`，与 [docs/paired.json](paired.json) 比较。预期 5 题转对、3 题转错 |
+| `wording.py --check` | [单独的措辞专项](wording.md)核对 96 条预测与运行摘要，预期 S3 和 S2 的翻转数分别为 4/24 和 10/24 |
 | `report.py --check` | 根据两类运行各自最新结果重新渲染，逐字比较本地 HTML，不写入磁盘 |
 | `unittest` | 覆盖配对、输入错误、运行结果与报告生成 |
 

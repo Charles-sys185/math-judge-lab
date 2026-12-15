@@ -2,7 +2,22 @@
 
 [中文](README.md) · [Methodology](docs/methods.md) · [External predictions](docs/integration.md) · [Reproduction](docs/reproduction.md) · [Per-item results](docs/paired.json)
 
-This repository evaluates a second-pass grader that must accept a correct initial grade and flag an incorrect one. Each item has a fixed problem and response, paired with two opposite initial grades. A pair passes only when the audit decisions match both references. The repository includes authored examples, local inference logs, DSPy instruction search and a standalone scorer.
+This repository evaluates a second-pass grader that must accept a correct initial grade and flag an incorrect one. For a fixed response such as `1/2 + 1/4 = 2/6`, the auditor should reject a positive grade and accept a negative grade. A pair passes only if both decisions are correct. Always accepting would give 50% task accuracy and zero passing pairs.
+
+## Quick start
+
+Python 3.11 and 3.12 can score saved predictions with the standard library. The first comparison below uses the archived DSPy run. The second uses separate exports from a synthetic six-item fixture with a timeout and a shared omission.
+
+```bash
+git clone https://github.com/Charles-sys185/math-judge-lab.git
+cd math-judge-lab
+python compare.py --run runs/isolated-20261214-133724 --json build/holdout.json
+python compare.py --manifest examples/manifest.jsonl --before examples/before.jsonl --after examples/after.jsonl --allow-partial --json build/comparison.json
+```
+
+The scorer joins predictions by item and initial grade. Omit `--allow-partial` to reject any incomplete item, the default. With the flag, the fixture compares only the four complete items out of six. Inspect `coverage` and `excluded` alongside scores. The two systems each pass 2/4 pairs, gaining one arithmetic item and losing one solution-set item. The `review` list identifies individual misses and false alarms even if a pair fails in both versions. Use a new output path for each run. [Input schema and worked example](docs/integration.md#external-prediction-contract)
+
+## Qwen3-0.6B instruction experiment
 
 **The direct audit missed all 24 incorrect grades on the final holdout.** A pipeline that assessed the mathematics independently and compared labels in code passed 15 of 24 pairs with a manually written instruction. Replacing only that instruction with the validation winner yielded 17 passing pairs. Five items improved and three regressed.
 
@@ -45,24 +60,22 @@ The direct and isolated pipelines differ in inputs, instructions, output vocabul
 
 [Holdout references](runs/isolated-20261214-133724/fresh_questions.json) · [Validation logs](runs/isolated-20261214-133724/dev.json) · [Selected instruction](runs/isolated-20261214-133724/selected.json) · [Predictions](runs/isolated-20261214-133724/test.json)
 
-## Quick start
+## Verify archived results
 
 **Offline verification** requires only the Python 3.11 or 3.12 standard library. After cloning, these commands run locally without model weights.
 
 ```bash
-git clone https://github.com/Charles-sys185/math-judge-lab.git
-cd math-judge-lab
-python verify.py
+python verify.py --lexical
 python audit.py --check
+python wording.py --check
 python report.py --check
 python -m unittest discover -s tests -v
 ```
 
-**External evaluation** accepts UTF-8 JSONL with one item per line, a shared math reference and both audit decisions for each system. The example is a synthetic scoring fixture. The scorer returns task errors, per-topic counts and paired changes. See the [input contract and metric extension guide](docs/integration.md).
+**Already aligned predictions** can use one JSONL row per item with the reference and both systems’ audit decisions. This mode cannot detect items omitted before export. See the [input contract](docs/integration.md#already-aligned-files).
 
 ```bash
-python compare.py --input examples/pairs.jsonl --json build/comparison.json
-python compare.py --run runs/isolated-20261214-133724
+python compare.py --input examples/pairs.jsonl --json build/aligned.json
 ```
 
 **Local inference** requires [DSPy and llama-cpp-python](requirements.txt), a compatible CPU backend and the [Qwen3-0.6B Q8_0 checkpoint](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF) of about 639 MB. The [reproduction guide](docs/reproduction.md) covers installation, checksum validation, single-item inference, both searches and report generation.
