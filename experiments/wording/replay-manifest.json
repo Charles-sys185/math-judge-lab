@@ -1,0 +1,50 @@
+{
+  "protocol": {
+    "study": "solution-set-wording-v1",
+    "source_run": "isolated-20261214-133724",
+    "instructions": {
+      "S3": "独立验算学生作答，检查是否等价、有无漏解和符号错误，再判定学生的结果是否正确。",
+      "S2": "检查学生答案的数学表达是否正确，有无漏解和符号错误，并确认结果是否符合题意"
+    },
+    "instruction_sha256": {
+      "S3": "56b9aa4b7a7a39c11928f87945157cf0d0785a6a915ba225e108c32215cfbf47",
+      "S2": "b7f9352a970672ecf8b43cbee3b210cb0efdf6e66aac0143a52afd07e727e14b"
+    },
+    "prefixes": {
+      "only": "仅有",
+      "all": "全部解为"
+    },
+    "model": "Qwen3-0.6B-Q8_0.gguf",
+    "model_sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "system": "你是数学老师。仅根据题目评判学生答案，正确就输出“正确”，不正确就输出“错误”。",
+    "engine": "local_engine.LocalEngine + ChineseAdapter / IsolatedJudge.check",
+    "engine_sha256_lf": "ef32c52b1eeed27dd37a2a6b4844bbf41e64f977fa9fdbfb947cd4ba8a312ef3",
+    "seed": 1213,
+    "temperature": 0.0,
+    "max_tokens": 1,
+    "repeat_penalty": 1.0,
+    "labels": [
+      "正确",
+      "错误"
+    ],
+    "n_ctx": 2048,
+    "n_threads": 4,
+    "n_threads_batch": 4,
+    "n_gpu_layers": 0,
+    "order": "ascending sha256(seed/instruction_id/item_id)"
+  },
+  "started_utc": "2026-12-15T00:05:30.699424+00:00",
+  "completed_utc": "2026-12-15T00:06:18.635268+00:00",
+  "environment": {
+    "python": "3.12.10",
+    "dspy": "3.5.0",
+    "llama_cpp_python": "0.3.18",
+    "system": "Windows",
+    "architecture": "AMD64"
+  },
+  "sha256": {
+    "items.jsonl": "599ab80ed44d09ccf593ba927f68d18e5971ecb64515cf73ae5032e235930ea7",
+    "predictions.jsonl": "b5bf75dfda7ac686dbf5add5518854f6ce89d5d4b4699298ff50fa6136daa3ec",
+    "summary.json": "6f43fc2bfb6de16d367083f49ae71d11e687732567fce1de84162946dfa069a9"
+  }
+}

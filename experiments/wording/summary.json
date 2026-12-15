@@ -1,0 +1,244 @@
+{
+  "S3": {
+    "decisions": 48,
+    "correct": 44,
+    "wording_pairs": 24,
+    "flips": 4,
+    "stems": 12,
+    "affected_stems": 4,
+    "all_four_correct": 8,
+    "variants": {
+      "only": {
+        "correct": 23,
+        "total": 24,
+        "complete_correct": 11,
+        "omitted_correct": 12,
+        "accepted": 11
+      },
+      "all": {
+        "correct": 21,
+        "total": 24,
+        "complete_correct": 12,
+        "omitted_correct": 9,
+        "accepted": 15
+      }
+    },
+    "only_to_all": {
+      "complete": {
+        "stable_correct": 11,
+        "fixed": 1
+      },
+      "omitted": {
+        "regressed": 3,
+        "stable_correct": 9
+      }
+    },
+    "by_stem": [
+      {
+        "stem": "w01",
+        "complete": "stable_correct",
+        "omitted": "regressed",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w02",
+        "complete": "stable_correct",
+        "omitted": "regressed",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w03",
+        "complete": "stable_correct",
+        "omitted": "regressed",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w04",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w05",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w06",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w07",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w08",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w09",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w10",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w11",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w12",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      }
+    ]
+  },
+  "S2": {
+    "decisions": 48,
+    "correct": 38,
+    "wording_pairs": 24,
+    "flips": 10,
+    "stems": 12,
+    "affected_stems": 10,
+    "all_four_correct": 2,
+    "variants": {
+      "only": {
+        "correct": 17,
+        "total": 24,
+        "complete_correct": 5,
+        "omitted_correct": 12,
+        "accepted": 5
+      },
+      "all": {
+        "correct": 21,
+        "total": 24,
+        "complete_correct": 12,
+        "omitted_correct": 9,
+        "accepted": 15
+      }
+    },
+    "only_to_all": {
+      "complete": {
+        "stable_correct": 5,
+        "fixed": 7
+      },
+      "omitted": {
+        "regressed": 3,
+        "stable_correct": 9
+      }
+    },
+    "by_stem": [
+      {
+        "stem": "w01",
+        "complete": "stable_correct",
+        "omitted": "regressed",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w02",
+        "complete": "stable_correct",
+        "omitted": "regressed",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w03",
+        "complete": "stable_correct",
+        "omitted": "regressed",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w04",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w05",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w06",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w07",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w08",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w09",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w10",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      },
+      {
+        "stem": "w11",
+        "complete": "stable_correct",
+        "omitted": "stable_correct",
+        "flips": 0,
+        "all_correct": true
+      },
+      {
+        "stem": "w12",
+        "complete": "fixed",
+        "omitted": "stable_correct",
+        "flips": 1,
+        "all_correct": false
+      }
+    ]
+  }
+}

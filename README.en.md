@@ -10,6 +10,8 @@ This repository evaluates a second-pass grader that must accept a correct initia
 
 The [offline HTML report](Judge实验手册.html) is in Chinese. Open the downloaded file locally to inspect candidates, validation scores and the decisions for each held-out item.
 
+[Follow-up study on wording sensitivity](docs/wording.md#english-summary) uses 12 new solution-set problems. Changing only the response prefix flipped 4/24 decisions under manual S3 and 10/24 under selected S2. S2 accepted seven more complete answers and three more answers with a missing root. This post-hoc test is scored separately. Run `python wording.py --check` to verify the logs offline.
+
 ## Design
 
 ```mermaid
