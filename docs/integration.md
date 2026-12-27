@@ -31,6 +31,31 @@ python compare.py --manifest examples/manifest.jsonl --before examples/before.js
 
 例如 `demo-04` 在两版中都没有成对通过，但 `demo-04-T` 从认可正确初审变成误报（`regressed`、`FP`），`demo-04-F` 则持续漏检（`persistent`、`FN`）。`review` 还记录由错转对的动作（`fixed`）。可按题号回查原始输入，对相同题单复测，再用独立留出题评估泛化。参考清单只负责核对身份和标签，前提是同一题号对应的题面、作答与评分标准保持不变。
 
+## 缺失结果对版本比较的影响
+
+`--manifest` 的主分数只使用双方均完整的题。另一个输出 `completion_bounds` 固定原始题单及已有决策，计算如果能补齐每个未返回的二元决策，版本差距可能落在哪个范围。默认模式仍拒绝任何缺失。明确指定 `--allow-partial` 才会对不完整数据输出本分析，且至少需要一道共同完成的题。
+
+| 记录状态 | `pair_status` | 通过数的最小值与最大值 |
+|---|---|---:|
+| 两次决策均正确 | `passed` | 1 到 1 |
+| 任一已知决策出错，即使另一条缺失 | `failed` | 0 到 0 |
+| 有缺失，所有已知决策均正确 | `unknown` | 0 到 1 |
+
+在每一侧，最小通过数为确定通过的题数，最大通过数再加上结果未知的题数。记基线范围为 `[Bmin, Bmax]`，候选为 `[Cmin, Cmax]`。通过数差值的上下界为 `Cmin − Bmax` 和 `Cmax − Bmin`，各除以清单题数得到通过率差的上下界。按题型重复同样的计算。
+
+| 6 题模拟数据 | 确定通过 | 确定未过 | 未知 | 可能通过 |
+|---|---:|---:|---:|---:|
+| 基线 | 3 | 2 | 1 | 3 至 4 |
+| 候选 | 2 | 2 | 2 | 2 至 4 |
+
+- 第 5 题基线两个动作都正确，候选第一个动作正确、第二个超时。因此这一题的基线仍确定通过，候选未知。第 6 题双方都未知。
+- 只在 4 道共同完成的题上，`delta` 为 0。完整清单上，`net_min = 2 − 4 = −2`，`net_max = 4 − 3 = 1`。两个端点除以 6 分别得到 `delta_min`、`delta_max`，换算为 −33.33 至 +16.67 个百分点。
+- 主评分的 `by_topic` 只统计共同完成的题。两道推导题均不在其中，但 `completion_bounds.by_topic` 仍会列出这一组。优先补齐这两道题，保留超时原因及第一次尝试的覆盖率。
+
+**适用前提**　缺失的每个动作可补为 A 或 B，且已知预测保持不变。如果底层共享一次数学判断，缺失动作与已知动作可能存在额外约束。此时这个范围是保守的。它不估计置信区间，也不给失败请求插补标签。若业务规定超时即失败，应按业务规则另计服务成功率。
+
+[回归测试](../tests/test_completion_bounds.py)枚举两种真值及四个动作在 A、B、缺失三种状态下的 162 种组合。每种组合逐项穷举缺失动作的所有可能填法，再与计数法的端点比较。
+
 ## 预对齐文件与归档运行
 
 1. 固定题目、作答、评分规则和作答真值。为每组题目与作答分配唯一 `stem`。题面、真值和依据保存在受控的参考表中。
@@ -85,6 +110,8 @@ python compare.py --manifest examples/manifest.jsonl --before examples/before.js
 ```
 
 By default any incomplete item aborts scoring. The example opts into a common complete subset. A timeout on item 5 and no exports for item 6 leave 4/6 pairs. Inspect `coverage` (items, with failure reasons counted by task) and `excluded` before interpreting the comparison. Unknown keys, malformed data, duplicate predictions and an empty comparison always fail. The `review` list contains all tasks where either system was wrong. Item 4 still fails the pair, but its T action regressed to a false alarm while its F action remains a miss. Preserve fixed IDs and question versions across runs. Use separate untouched items to test subsequent changes.
+
+For manifest-based comparisons, `completion_bounds` holds the observed decisions fixed and allows all binary completions of unavailable actions. A pair with any observed error already fails. Only pairs with no known error and at least one unavailable action remain uncertain. In the six-item fixture, baseline passes range from 3 to 4 and candidate passes from 2 to 4. Subtracting opposite endpoints gives [−2, +1] passes, or [−2/6, +1/6] in rate units. The nested `by_topic` includes derivations even though no item in that group has four valid decisions. These bounds can be conservative for coupled actions. They do not model sampling uncertainty or change the primary complete-pair score.
 
 ### Already aligned files
 

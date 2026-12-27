@@ -9,13 +9,14 @@ This repository evaluates a second-pass grader that must accept a correct initia
 Python 3.11 and 3.12 can score saved predictions with the standard library. The first comparison below uses the archived DSPy run. The second uses separate exports from a synthetic six-item fixture with a timeout and a shared omission.
 
 ```bash
-git clone https://github.com/Charles-sys185/math-judge-lab.git
-cd math-judge-lab
+# From the project root
 python compare.py --run runs/isolated-20261214-133724 --json build/holdout.json
 python compare.py --manifest examples/manifest.jsonl --before examples/before.jsonl --after examples/after.jsonl --allow-partial --json build/comparison.json
 ```
 
 The scorer joins predictions by item and initial grade. Omit `--allow-partial` to reject any incomplete item, the default. With the flag, the fixture compares only the four complete items out of six. Inspect `coverage` and `excluded` alongside scores. The two systems each pass 2/4 pairs, gaining one arithmetic item and losing one solution-set item. The `review` list identifies individual misses and false alarms even if a pair fails in both versions. Use a new output path for each run. [Input schema and worked example](docs/integration.md#external-prediction-contract)
+
+The two excluded items are the entire derivations slice. With both systems' observed decisions held fixed, the full six-item change could range from two fewer passes to one extra pass. Read `completion_bounds` for each topic, including slices with zero joint coverage. These bounds describe possible completions of missing outputs, not sampling uncertainty. [Worked calculation](docs/integration.md#external-prediction-contract)
 
 ## Qwen3-0.6B instruction experiment
 

@@ -21,3 +21,4 @@ jobs:
       - run: python audit.py --check
       - run: python report.py --check
       - run: python compare.py --input examples/pairs.jsonl
+      - run: python compare.py --manifest examples/manifest.jsonl --before examples/before.jsonl --after examples/after.jsonl --allow-partial --json build/comparison.json

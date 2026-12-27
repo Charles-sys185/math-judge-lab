@@ -1,6 +1,8 @@
 # Math Judge Lab
 
-**数学作业复审的配对评测工具与 DSPy 指令实验**
+**数学判题复审的配对评测与失效分析**
+
+在固定的数学复审流程中，DSPy COPRO 选出的指令比人工指令多通过 2 道留出题（17/24 对 15/24）。另测 24 对等义作答，仅改前缀就有 10 对改判，人工指令为 4 对。仓库提供 Qwen3-0.6B 逐条预测、指令选择记录及可接入自有模型输出的评分器。
 
 [English](README.en.md) · [接入自有预测](docs/integration.md) · [实验设计](docs/methods.md) · [本地推理](docs/reproduction.md) · [逐题结果](docs/paired.json)
 
@@ -8,13 +10,22 @@
 
 例如，学生写出 `1/2 + 1/4 = 2/6`。初审判对时应纠正，判错时应认可。一个始终认可初审的系统在这组数据上有 50% 的单条准确率，成对通过率却是 0%。[逐条判定示例](docs/methods.md#任务与参考标签)
 
+## 从归档记录复算
+
+以下三组数据分别使用独立的分母。前两组来自本地模型运行，命令仅对现有记录重新计分。第三组是为复现评分器边界条件而手工构造的模拟数据。
+
+| 要检查的问题 | 计分单位 | 核查入口 |
+|---|---|---|
+| 指令切换后哪些题改善或退化 | 24 道新题，每题对应两种初审 | [两版逐题变化](docs/paired.json) |
+| 同一答案换措辞会不会改判 | 12 道新方程，每题两对等义表述 | [措辞压力测试](docs/wording.md) |
+| 超时是否会影响版本排序 | 6 道模拟题，双方共同完成 4 道 | [缺失结果的上下界](docs/integration.md#缺失结果对版本比较的影响) |
+
 ## 比较两版复审结果
 
 [评分器](compare.py)只依赖 Python 3.11 或 3.12 标准库。可以直接分析已有的推理日志，无需下载模型或上传题面。
 
 ```bash
-git clone https://github.com/Charles-sys185/math-judge-lab.git
-cd math-judge-lab
+# 在项目根目录运行
 python compare.py --run runs/isolated-20261214-133724 --json build/holdout.json
 ```
 
@@ -26,7 +37,9 @@ python compare.py --run runs/isolated-20261214-133724 --json build/holdout.json
 python compare.py --manifest examples/manifest.jsonl --before examples/before.jsonl --after examples/after.jsonl --allow-partial --json build/comparison.json
 ```
 
-6 道题中，第 5 题有一次超时，第 6 题两版均未返回。显式指定 `--allow-partial` 后，只有 4 题参与比较。两版均通过 2 题，其中运算多通过 1 题，解集少通过 1 题。查看 `coverage` 和 `excluded` 可以追查未计分项。输出文件须使用新路径。[字段、异常策略与复核示例](docs/integration.md)
+第 5 题有一次超时，第 6 题两版均未返回。4 道共同完成的题中，两版各通过 2 题，但两道推导题都被排除。若按原定 6 题计算，补齐缺失预测后，候选相对基线**可能少通过 2 题，也可能多通过 1 题**。应先补测推导题，再决定版本排序。
+
+`coverage` 核对分母，`excluded` 标出缺失原因和已经可以判定的结果，`completion_bounds` 按完整清单及题型计算通过数差值的上下界。该范围只刻画缺失带来的不确定性。所有输出文件须使用新路径。[字段与算法示例](docs/integration.md)
 
 ## Qwen3-0.6B 复审实验
 
@@ -51,6 +64,8 @@ python compare.py --manifest examples/manifest.jsonl --before examples/before.js
 [参考依据](runs/isolated-20261214-133724/fresh_questions.json) · [验证记录](runs/isolated-20261214-133724/dev.json) · [入选指令](runs/isolated-20261214-133724/selected.json) · [三组预测](runs/isolated-20261214-133724/test.json) · [离线 HTML 报告](Judge实验手册.html)
 
 ## 复核与复现
+
+若下一轮复审需要同时关注推导和解集，本轮结果不足以直接替换人工指令。推导题通过数从 4/6 降为 3/6，措辞专项中四种作答全部判对的方程从 8/12 降为 2/12。下一轮可把已用样本作为回归集，另留未参与开发的题检验泛化。
 
 ```bash
 python verify.py --lexical

@@ -52,20 +52,57 @@ def read_predictions(path, refs):
     return decisions
 
 
+def expected_action(truth, initial):
+    return "A" if truth == (initial == "正确") else "B"
+
+
+def pair_status(truth, outputs):
+    """Bound an AND of two audit successes without imputing a failed call."""
+    unknown = False
+    for label in LABELS:
+        if outputs[label] not in ("A", "B"):
+            unknown = True
+        elif outputs[label] != expected_action(truth, label):
+            # An observed error rules out a pass even if the other call failed.
+            return "failed"
+    return "unknown" if unknown else "passed"
+
+
+def completion_bounds(counts):
+    """Range over all binary completions on the submitted stems, not sampling error."""
+    n = sum(counts["before"].values())
+    sides = {}
+    for name, counter in counts.items():
+        low = counter["passed"]
+        sides[name] = dict(min_passed=low, max_passed=low + counter["unknown"],
+                           failed=counter["failed"], unknown=counter["unknown"])
+    low = sides["after"]["min_passed"] - sides["before"]["max_passed"]
+    high = sides["after"]["max_passed"] - sides["before"]["min_passed"]
+    return dict(stems=n, **sides, net_min=low, net_max=high,
+                delta_min=low / n, delta_max=high / n)
+
+
 def compare_exports(manifest, before, after, *, allow_partial=False):
-    """Only complete pairs across both systems enter the comparison."""
+    """Score common complete pairs and bound the change on the frozen manifest."""
     refs = read_manifest(manifest)
     systems = {key: read_predictions(path, refs)
                for key, path in (("before", before), ("after", after))}
     failures = {name: Counter() for name in systems}
     complete = Counter()
+    total = {name: Counter() for name in systems}
+    topics = defaultdict(lambda: {name: Counter() for name in systems})
     rows, excluded = [], []
     for stem, ref in refs.items():
         row = ref.copy()
         issues = []
+        statuses = {}
         for name, preds in systems.items():
             outputs = {label: preds.get((stem, label), "missing") for label in LABELS}
             row[name] = outputs
+            status = pair_status(ref["truth"], outputs)
+            statuses[name] = status
+            total[name][status] += 1
+            topics[ref["topic"]][name][status] += 1
             invalid = [(label, status) for label, status in outputs.items()
                        if status not in ("A", "B")]
             complete[name] += int(not invalid)
@@ -73,7 +110,8 @@ def compare_exports(manifest, before, after, *, allow_partial=False):
                 failures[name][status] += 1
                 issues.append(dict(system=name, initial=label, reason=status))
         if issues:
-            excluded.append(dict(stem=stem, topic=ref["topic"], issues=issues))
+            excluded.append(dict(stem=stem, topic=ref["topic"], issues=issues,
+                                 pair_status=statuses))
         else:
             rows.append(row)
     if not rows:
@@ -86,7 +124,11 @@ def compare_exports(manifest, before, after, *, allow_partial=False):
     for name in systems:
         coverage[name] = dict(complete_stems=complete[name],
                               failed_tasks=dict(failures[name]))
-    return dict(coverage=coverage, excluded=excluded, **compare(*unpack(rows)))
+    bounds = completion_bounds(total)
+    bounds["by_topic"] = [dict(topic=topic, **completion_bounds(counts))
+                         for topic, counts in sorted(topics.items())]
+    return dict(coverage=coverage, excluded=excluded, completion_bounds=bounds,
+                **compare(*unpack(rows)))
 
 
 def unpack(rows):
@@ -113,7 +155,7 @@ def unpack(rows):
                     raise ValueError(f"row {num}: invalid prediction for {key}.{initial}")
                 log.append(dict(
                     id=stem + suffix, stem=stem, topic=row["topic"], pred=out[initial],
-                    gold="A" if row["truth"] == (initial == "正确") else "B",
+                    gold=expected_action(row["truth"], initial),
                 ))
     return left, right
 

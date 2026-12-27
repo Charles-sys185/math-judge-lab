@@ -35,6 +35,9 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(excluded[0]["issues"],
                          [dict(system="after", initial="错误", reason="timeout")])
         self.assertEqual(len(excluded[1]["issues"]), 4)
+        bounds = scores.pop("completion_bounds")
+        self.assertEqual((bounds["stems"], bounds["net_min"], bounds["net_max"]),
+                         (6, -2, 1))
         self.assertEqual(scores, read_input(EXAMPLES / "pairs.jsonl"))
 
     def test_missing_from_both_still_stops_default_scoring(self):
